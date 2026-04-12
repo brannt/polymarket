@@ -1,0 +1,15 @@
+services:
+  app:
+    build:
+      context: .
+    env_file:
+      - .env.example
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - polymarket-data:/app/data
+
+volumes:
+  polymarket-data:

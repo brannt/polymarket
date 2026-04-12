@@ -376,7 +376,7 @@ Verification: [How to verify this works]
 
 ---
 
-### [ ] Step: Scaffold The Next.js Monolith
+### [x] Step: Scaffold The Next.js Monolith
 <!-- chat-id: 1af32619-e99e-46b0-93a5-cd4c468a3a7e -->
 
 Spec refs: <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:14:235>

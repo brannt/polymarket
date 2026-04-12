@@ -1,30 +1,29 @@
-# Dependencies
 node_modules/
-
-# Build outputs
+.next/
 dist/
 build/
 .cache/
-.next/
 coverage/
 playwright-report/
 test-results/
-tmp/
 .turbo/
+*.tsbuildinfo
 
-# Logs
 *.log
+pnpm-debug.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# Local databases
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
 *.db
-*.db-shm
-*.db-wal
 
-# Downloaded external documentation
+.env
+.env.local
+.env.*.local
+
 .docs/
 
-# Task/runtime artifacts
 .DS_Store
-.env.local
-.env.test.local
-.env.smoke.local

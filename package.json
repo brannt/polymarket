@@ -1,0 +1,58 @@
+{
+  "name": "polymarket-tail-event-screener",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.14.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "check:repo": "node ./scripts/check-repo.mjs",
+    "check:arch": "depcruise --config dependency-cruiser.cjs src",
+    "test:unit": "vitest run --config vitest.config.mts --passWithNoTests",
+    "test:integration": "vitest run --config vitest.integration.config.mts --passWithNoTests",
+    "test:e2e": "playwright test --pass-with-no-tests",
+    "verify:fast": "pnpm check:repo && pnpm lint && pnpm typecheck && pnpm check:arch && pnpm test:unit",
+    "verify:full": "pnpm verify:fast && pnpm test:integration && pnpm test:e2e",
+    "mock:polymarket": "tsx ./tests/support/mock-polymarket-server.ts",
+    "db:test:reset": "tsx ./tests/support/db-test-utils.ts reset",
+    "db:test:seed": "tsx ./tests/support/db-test-utils.ts seed",
+    "env:test:up": "tsx ./tests/support/test-env.ts up",
+    "env:test:down": "tsx ./tests/support/test-env.ts down",
+    "smoke": "node ./scripts/smoke-test.mjs",
+    "agent:test": "node ./scripts/agent-test.mjs",
+    "prepare": "simple-git-hooks"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "pnpm verify:fast"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.8.1",
+    "next": "^15.2.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.1",
+    "@playwright/test": "^1.55.0",
+    "@testing-library/jest-dom": "^6.8.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^22.15.30",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "dependency-cruiser": "^16.10.4",
+    "eslint": "^9.30.1",
+    "eslint-config-next": "^15.2.4",
+    "jsdom": "^26.1.0",
+    "simple-git-hooks": "^2.13.1",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}
