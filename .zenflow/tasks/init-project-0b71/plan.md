@@ -42,6 +42,8 @@ This workflow involves substantial code generation. If approaching context limit
 ### [x] Step: Project Vision & Requirements
 <!-- chat-id: f1bbe803-2dc4-4ff1-a0d4-644ec9d9dd74 -->
 
+Spec refs: <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:1:110> <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:1:298>
+
 Transform the user's prompt into a comprehensive product requirements document.
 
 1. **Analyze the prompt** to understand:
@@ -95,6 +97,8 @@ Transform the user's prompt into a comprehensive product requirements document.
 
 ### [x] Step: Technical Specification
 <!-- chat-id: 896adb82-f48d-4023-84b5-7506dff88d07 -->
+
+Spec refs: <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:1:567> <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:1:595>
 
 Design the technical architecture and create a detailed specification.
 
@@ -159,6 +163,8 @@ project-name/
 
 ### [x] Step: UI Prompt Generation (Optional)
 <!-- chat-id: ba8e17a4-4760-4e87-93a1-7da91cac86dd -->
+
+Spec refs: <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:251:298>
 
 Generate a detailed prompt for a UI generation tool (e.g., Google Stitch, Figma Make, v0, Bolt) based on the project requirements and technical specification. **This step is optional** — skip it if the project has no UI component, or if the user has indicated they don't want UI generation assistance.
 
@@ -234,6 +240,8 @@ Generate a detailed prompt for a UI generation tool (e.g., Google Stitch, Figma 
 
 ### [x] Step: AGENTS.md Design
 <!-- chat-id: cda9a838-a256-48f5-bc48-fecb7228fa7a -->
+
+Spec refs: <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:14:235> <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:305:595>
 
 Create comprehensive agent instructions for continued development.
 
@@ -316,6 +324,8 @@ Create comprehensive agent instructions for continued development.
 ### [x] Step: Implementation Planning
 <!-- chat-id: b13f2706-a697-4ee9-b903-48e8b6c2c119 -->
 
+Spec refs: <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:1:567> <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:1:595>
+
 Break down the implementation into concrete, testable tasks.
 
 1. **Review the spec** in `{@artifacts_path}/spec.md`
@@ -367,6 +377,8 @@ Verification: [How to verify this works]
 
 ### [ ] Step: Scaffold The Next.js Monolith
 
+Spec refs: <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:14:235>
+
 Create the repo skeleton and core developer tooling for the single-app Next.js + TypeScript + SQLite architecture described in `spec.md`.
 
 1. Initialize the Next.js App Router project under `src/` with TypeScript and pnpm.
@@ -379,6 +391,8 @@ Create the repo skeleton and core developer tooling for the single-app Next.js +
 Verification: `pnpm install`, `pnpm lint`, and `pnpm typecheck` complete successfully on the empty scaffold.
 
 ### [ ] Step: Implement SQLite Persistence And Market Domain Models
+
+Spec refs: <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:239:538>
 
 Build the database layer, migrations, seed defaults, and typed market/review/settings contracts before wiring any external API logic.
 
@@ -393,6 +407,8 @@ Verification: migration runs cleanly against a fresh SQLite file and repository 
 
 ### [ ] Step: Implement Polymarket Provider And Fetch Pipeline
 
+Spec refs: <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:94:567>
+
 Add the provider boundary, normalization, enrichment, and transactional fetch orchestration for both live and mock sources.
 
 1. Implement `MarketProvider` ports plus live and mock provider adapters under `src/server/modules/polymarket`.
@@ -405,6 +421,8 @@ Add the provider boundary, normalization, enrichment, and transactional fetch or
 Verification: service tests prove mock fetch imports markets, live fetch normalization handles missing fields, and partial enrichment failures still save rows plus warnings.
 
 ### [ ] Step: Implement Query, Screening, Review, And Settings APIs
+
+Spec refs: <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:1:242> <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:451:538>
 
 Expose the PoC backend through thin Next.js route handlers that call application services rather than SQLite directly.
 
@@ -419,6 +437,8 @@ Verification: integration tests cover fetch, list filtering/sorting, detail retr
 
 ### [ ] Step: Build The Manual Screening Dashboard And Detail Workflow
 
+Spec refs: <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:251:364>
+
 Implement the user-facing UI for fetching, scanning, inspecting, and reviewing markets without introducing unnecessary client-side state complexity.
 
 1. Build the dashboard route with fetch status, search, filters, sorting, dense table layout, and shortlist/hidden controls.
@@ -432,6 +452,8 @@ Verification: manual workflow works end-to-end in the browser for fetch, filter,
 
 ### [ ] Step: Add Settings UI, Mock Fallback, And Developer Ergonomics
 
+Spec refs: <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:288:536>
+
 Finish the PoC-level user controls and local reliability features that make the app runnable even when the live API is unavailable.
 
 1. Implement the settings page for screener defaults, including category lists, YES/NO ranges, liquidity threshold, spread cap, and expiry window.
@@ -443,6 +465,8 @@ Finish the PoC-level user controls and local reliability features that make the 
 Verification: settings persist across reloads, mock mode populates the dashboard without live API access, and Dockerized development starts with a writable SQLite database.
 
 ### [ ] Step: Add Automated Test Coverage And Repo Safeguards
+
+Spec refs: <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:366:567>
 
 Establish automated coverage for the modular monolith and enforce the architectural rules from the spec.
 
@@ -457,6 +481,8 @@ Verification: `pnpm test`, `pnpm test:integration`, `pnpm test:e2e`, `pnpm lint`
 ---
 
 ### [ ] Step: E2E Testing & Validation
+
+Spec refs: <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:366:595>
 
 Thoroughly test the project and fix every issue until all tests pass and all features work. This step is not just about testing — it is about delivering a working project. You are responsible for both finding AND fixing every problem.
 
@@ -524,6 +550,8 @@ Thoroughly test the project and fix every issue until all tests pass and all fea
 ---
 
 ### [ ] Step: README & Documentation
+
+Spec refs: <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:111:235> <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:251:595>
 
 Create comprehensive project documentation.
 
@@ -594,6 +622,8 @@ See [AGENTS.md](AGENTS.md) for development guidelines.
 ---
 
 ### [ ] Step: Final Handoff
+
+Spec refs: <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:366:595>
 
 Prepare the project for delivery to the user.
 
