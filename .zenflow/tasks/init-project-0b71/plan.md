@@ -407,7 +407,8 @@ Establish repository safeguards and the shared test tooling before feature imple
 
 Verification: `pnpm verify:fast` passes on the scaffold, and the empty/shared test harness can run targeted smoke checks without relying on live services.
 
-### [ ] Step: Implement SQLite Persistence And Market Domain Models
+### [x] Step: Implement SQLite Persistence And Market Domain Models
+<!-- chat-id: 24b09357-f5f7-4756-9c7f-a9fe7067a34b -->
 
 Spec refs: <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:239:538>
 
