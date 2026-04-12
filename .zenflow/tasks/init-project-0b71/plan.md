@@ -424,7 +424,8 @@ Build the database layer, migrations, seed defaults, and typed market/review/set
 
 Verification: migration runs cleanly against a fresh SQLite file and repository tests confirm upsert, read, and latest-successful-fetch behavior.
 
-### [ ] Step: Implement Polymarket Provider And Fetch Pipeline
+### [x] Step: Implement Polymarket Provider And Fetch Pipeline
+<!-- chat-id: b7e681a7-e41e-4820-87a0-775f3a96b897 -->
 
 Spec refs: <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:94:567>
 
