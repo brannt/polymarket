@@ -392,6 +392,20 @@ Create the repo skeleton and core developer tooling for the single-app Next.js +
 
 Verification: `pnpm install`, `pnpm lint`, and `pnpm typecheck` complete successfully on the empty scaffold.
 
+### [ ] Step: Add Repo Safeguards And Shared Test Harness
+
+Spec refs: <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:305:567>
+
+Establish repository safeguards and the shared test tooling before feature implementation begins so every later step can add its own tests and use them for verification.
+
+1. Wire lint, typecheck, repo hygiene, unit, integration, E2E, and dependency-boundary checks into package scripts and lightweight git hooks.
+2. Define `verify:fast`, `verify:full`, `check:repo`, and `check:arch` so the architecture and package-manager rules are enforced from the start.
+3. Add the base Vitest, integration-test, and Playwright harness configuration plus shared helpers under `tests/support`.
+4. Record deterministic fixtures and helper utilities so later tests do not depend on live Polymarket availability.
+5. Add the local mock Polymarket server/test-environment wrappers needed by later integration, smoke, and E2E runs.
+
+Verification: `pnpm verify:fast` passes on the scaffold, and the empty/shared test harness can run targeted smoke checks without relying on live services.
+
 ### [ ] Step: Implement SQLite Persistence And Market Domain Models
 
 Spec refs: <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:239:538>
@@ -404,6 +418,7 @@ Build the database layer, migrations, seed defaults, and typed market/review/set
 4. Implement SQLite repositories for markets, reviews, settings, and fetch runs using named exports and explicit DTO/domain mapping.
 5. Seed the default screener settings row on first startup and add deterministic mock data helpers under `data/mock`.
 6. Add repository-level validation for enum values, JSON serialization, and latest-fetch scoping semantics.
+7. Add or extend the repository and migration tests needed to verify this persistence layer before moving to the next step.
 
 Verification: migration runs cleanly against a fresh SQLite file and repository tests confirm upsert, read, and latest-successful-fetch behavior.
 
@@ -419,6 +434,7 @@ Add the provider boundary, normalization, enrichment, and transactional fetch or
 4. Batch NO-token quote and spread enrichment where token IDs are available; persist partial failures as structured warnings instead of failing the whole run.
 5. Implement `MarketFetchService` to create `fetch_runs`, fetch and normalize markets, upsert them transactionally, and mark the run `success` or `failed`.
 6. Preserve `source` isolation so live and mock fetches can coexist without overwriting each other.
+7. Add or extend the unit and service-level tests for normalization, provider behavior, and fetch orchestration as part of this step.
 
 Verification: service tests prove mock fetch imports markets, live fetch normalization handles missing fields, and partial enrichment failures still save rows plus warnings.
 
@@ -434,6 +450,7 @@ Expose the PoC backend through thin Next.js route handlers that call application
 4. Implement route handlers for `GET /api/health`, `POST /api/markets/fetch`, `GET /api/markets`, `GET /api/markets/[marketId]`, `PATCH /api/markets/[marketId]/review`, `GET/PUT /api/settings/screener`, and `GET /api/markets/export`.
 5. Make `GET /api/markets` scope to the latest successful fetch for the requested source and optionally merge stored screener defaults into omitted filters.
 6. Return stable API DTOs for dashboard rows, market detail, review payloads, fetch summaries, and CSV downloads.
+7. Add or extend the integration tests for the routes and application services introduced in this step, and use them to verify filter, query, and mutation behavior.
 
 Verification: integration tests cover fetch, list filtering/sorting, detail retrieval, review persistence, settings updates, and CSV export responses.
 
@@ -449,6 +466,7 @@ Implement the user-facing UI for fetching, scanning, inspecting, and reviewing m
 4. Build the market detail page under `src/app/markets/[marketId]` with description, tags, stats, raw JSON inspector, notes editor, shortlist toggle, manual status control, and user tags.
 5. Include the manual `Open in Polymarket` action in both the table and detail screen.
 6. Preserve the feature/shared/server boundaries from the spec so UI code consumes only route data and API DTOs.
+7. Add or extend the UI and E2E coverage needed for the dashboard/detail workflow delivered in this step, and use it to verify the implementation.
 
 Verification: manual workflow works end-to-end in the browser for fetch, filter, inspect, shortlist, edit notes, set status, and open the external market URL.
 
@@ -463,24 +481,9 @@ Finish the PoC-level user controls and local reliability features that make the 
 3. Surface fetch warnings, last successful fetch metadata, and empty/error states in the UI without blocking stored market inspection.
 4. Ensure CSV export works from the active dashboard filters.
 5. Finalize Docker-based local development with a mounted SQLite volume and documented environment variables.
+6. Add or extend the tests and smoke coverage needed for settings persistence, mock mode, CSV export, and local-environment behavior introduced in this step.
 
 Verification: settings persist across reloads, mock mode populates the dashboard without live API access, and Dockerized development starts with a writable SQLite database.
-
-### [ ] Step: Add Automated Test Coverage And Repo Safeguards
-
-Spec refs: <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:366:567>
-
-Establish automated coverage for the modular monolith and enforce the architectural rules from the spec.
-
-1. Add unit tests for normalization, screening heuristics, review mutation behavior, and settings merging.
-2. Add integration tests for repositories and route handlers against a temporary SQLite database.
-3. Add Playwright E2E coverage for the primary manual trader journey using mock data.
-4. Wire lint, typecheck, unit, integration, E2E, and dependency-boundary checks into package scripts and lightweight git hooks.
-5. Record deterministic fixtures and helper utilities so tests do not depend on live Polymarket availability.
-
-Verification: `pnpm test`, `pnpm test:integration`, `pnpm test:e2e`, `pnpm lint`, `pnpm typecheck`, and the dependency-boundary check all pass locally.
-
----
 
 ### [ ] Step: E2E Testing & Validation
 
