@@ -1,22 +1,24 @@
-interface MarketDetailPageProps {
-  params: Promise<{
-    marketId: string;
-  }>;
-}
+import { notFound } from "next/navigation";
+import { getMarketDetail } from "@/server/modules/markets/services";
+import type { MarketSource } from "@/server/modules/markets/domain/market";
+import { MarketDetailView } from "@/features/market-detail/components/market-detail-view";
 
-export default async function MarketDetailPage({ params }: MarketDetailPageProps) {
+export default async function MarketDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ marketId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { marketId } = await params;
+  const sp = await searchParams;
+  const source: MarketSource = sp.source === "mock" ? "mock" : "live";
 
-  return (
-    <main className="stack">
-      <section className="surface stack">
-        <span className="pill">Market Detail</span>
-        <h1>{marketId}</h1>
-        <p className="muted">
-          This thin route shell will later load a market detail read model and render feature
-          components for review workflow.
-        </p>
-      </section>
-    </main>
-  );
+  const result = getMarketDetail(source, marketId);
+
+  if (!result) {
+    notFound();
+  }
+
+  return <MarketDetailView data={result} />;
 }

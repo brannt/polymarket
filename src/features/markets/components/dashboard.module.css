@@ -1,0 +1,325 @@
+/* --- Dashboard layout --- */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.headerLeft h1 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.sourceBadge {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.sourceLive {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.sourceMock {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.fetchInfo {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.fetchResult {
+  font-size: 0.8rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-sm);
+  animation: fadeIn 0.2s ease-in;
+}
+
+.fetchSuccess {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.fetchError {
+  background: #fef2f2;
+  color: var(--danger);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Filters --- */
+
+.filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 180px;
+  max-width: 320px;
+}
+
+.filterToggle {
+  font-size: 0.85rem;
+  cursor: pointer;
+  color: var(--accent-text);
+  background: none;
+  border: none;
+  font-family: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.filterPanel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.6rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.filterGroup label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.filterGroup input,
+.filterGroup select {
+  width: 100%;
+}
+
+.filterActions {
+  display: flex;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.checkRow input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+/* --- Table --- */
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-bg);
+}
+
+.table {
+  white-space: nowrap;
+}
+
+.table tbody tr {
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.table tbody tr:hover {
+  background: rgba(10, 60, 92, 0.04);
+}
+
+.table tbody tr.hidden {
+  opacity: 0.5;
+}
+
+.thSortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.thSortable:hover {
+  color: var(--accent);
+}
+
+.sortArrow {
+  font-size: 0.7rem;
+  margin-left: 0.2rem;
+}
+
+.cellRight {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.starBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 0;
+  line-height: 1;
+  opacity: 0.35;
+  transition: opacity 0.15s;
+}
+
+.starBtn:hover {
+  opacity: 0.7;
+}
+
+.starBtnActive {
+  opacity: 1;
+  color: #d97706;
+}
+
+.statusBadge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.statusUnreviewed {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.statusReviewing {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.statusCandidate {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.statusMaybe {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.statusAvoid {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.statusTraded {
+  background: #f3e8ff;
+  color: #7c3aed;
+}
+
+.polyLink {
+  font-size: 0.8rem;
+  color: var(--accent-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.polyLink:hover {
+  text-decoration: underline;
+}
+
+/* --- Footer / pagination --- */
+
+.tableFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+
+.pagination {
+  display: flex;
+  gap: 0.4rem;
+}
+
+/* --- Empty state --- */
+
+.emptyState {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--muted);
+}
+
+.emptyState p {
+  margin: 0.5rem 0;
+}
+
+/* --- Toolbar row --- */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.toolbarLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toolbarRight {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.titleCell {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -5,6 +5,17 @@
     radial-gradient(circle at top, rgba(10, 60, 92, 0.08), transparent 38%),
     linear-gradient(180deg, #f7f2e7 0%, #f1ece2 100%);
   color: #102331;
+  --accent: #0a3c5c;
+  --accent-light: #dcecf3;
+  --accent-text: #0f5167;
+  --muted: rgba(16, 35, 49, 0.55);
+  --border: rgba(16, 35, 49, 0.12);
+  --surface-bg: rgba(255, 255, 255, 0.82);
+  --danger: #b91c1c;
+  --success: #15803d;
+  --warning: #b45309;
+  --radius: 12px;
+  --radius-sm: 6px;
 }
 
 * {
@@ -19,25 +30,64 @@ body {
 
 body {
   min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 a {
   color: inherit;
 }
 
-main {
-  width: min(1100px, calc(100vw - 2rem));
-  margin: 0 auto;
-  padding: 3rem 0 4rem;
+/* --- Layout --- */
+
+.app-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.25rem;
+  background: rgba(255, 255, 255, 0.6);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
 }
 
-.surface {
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(16, 35, 49, 0.12);
-  border-radius: 20px;
-  box-shadow: 0 20px 60px rgba(16, 35, 49, 0.08);
-  padding: 1.5rem;
+.app-nav a {
+  text-decoration: none;
+  font-size: 0.95rem;
 }
+
+.app-nav-brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.app-nav-links {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.app-nav-links a:hover {
+  color: var(--accent);
+}
+
+main {
+  width: min(1320px, calc(100vw - 2rem));
+  margin: 0 auto;
+  padding: 1.5rem 0 3rem;
+}
+
+/* --- Surface card --- */
+
+.surface {
+  background: var(--surface-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 40px rgba(16, 35, 49, 0.06);
+  padding: 1.25rem;
+}
+
+/* --- Utilities --- */
 
 .stack {
   display: grid;
@@ -45,17 +95,18 @@ main {
 }
 
 .muted {
-  color: rgba(16, 35, 49, 0.72);
+  color: var(--muted);
 }
 
 .pill {
   display: inline-flex;
   align-items: center;
-  padding: 0.25rem 0.7rem;
+  padding: 0.2rem 0.6rem;
   border-radius: 999px;
-  background: #dcecf3;
-  color: #0f5167;
-  font-size: 0.9rem;
+  background: var(--accent-light);
+  color: var(--accent-text);
+  font-size: 0.8rem;
+  white-space: nowrap;
 }
 
 .grid-two {
@@ -64,14 +115,103 @@ main {
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
 
+/* --- Table base --- */
+
 table {
   width: 100%;
   border-collapse: collapse;
+  font-size: 0.9rem;
 }
 
 th,
 td {
-  padding: 0.75rem;
+  padding: 0.5rem 0.6rem;
   text-align: left;
-  border-bottom: 1px solid rgba(16, 35, 49, 0.1);
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* --- Form inputs --- */
+
+input[type="text"],
+input[type="number"],
+input[type="search"],
+select,
+textarea {
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: #102331;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* --- Button base --- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #102331;
+  color: #f7f2e7;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  opacity: 0.85;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: #fff;
+  color: #102331;
+}
+
+.btn-sm {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: inherit;
+  padding: 0.3rem 0.5rem;
+}
+
+.btn-ghost:hover {
+  background: rgba(16, 35, 49, 0.06);
 }
