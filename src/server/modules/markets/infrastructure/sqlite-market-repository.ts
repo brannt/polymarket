@@ -4,6 +4,7 @@ import type {
   MarketSource,
   MarketWithReview,
 } from "../domain/market";
+import type { MarketListFilters, PaginatedMarkets } from "../application/ports";
 
 interface MarketRow {
   source: string;
@@ -163,27 +164,7 @@ export function upsertMany(
   upsertAll(markets);
 }
 
-export interface MarketListFilters {
-  source: MarketSource;
-  fetchRunId?: number | null;
-  search?: string | null;
-  category?: string | null;
-  minNoPrice?: number | null;
-  maxNoPrice?: number | null;
-  minYesPrice?: number | null;
-  maxYesPrice?: number | null;
-  minLiquidity?: number | null;
-  maxSpread?: number | null;
-  minHoursToExpiry?: number | null;
-  maxHoursToExpiry?: number | null;
-  shortlistedOnly?: boolean;
-  hiddenOnly?: boolean;
-  excludeHidden?: boolean;
-  sortBy?: string;
-  sortDir?: "asc" | "desc";
-  limit?: number;
-  offset?: number;
-}
+export type { MarketListFilters, PaginatedMarkets } from "../application/ports";
 
 const VALID_SORT_COLUMNS: Record<string, string> = {
   no_price: "m.no_price",
@@ -194,11 +175,6 @@ const VALID_SORT_COLUMNS: Record<string, string> = {
   fetched_at: "m.fetched_at",
   title: "m.title",
 };
-
-export interface PaginatedMarkets {
-  items: MarketWithReview[];
-  total: number;
-}
 
 export function listMarkets(
   db: Database.Database,
@@ -220,6 +196,18 @@ export function listMarkets(
   if (filters.category) {
     conditions.push("m.category = ?");
     params.push(filters.category);
+  }
+
+  if (filters.includedCategories && filters.includedCategories.length > 0) {
+    const placeholders = filters.includedCategories.map(() => "?").join(",");
+    conditions.push(`(m.category IS NOT NULL AND LOWER(m.category) IN (${placeholders}))`);
+    params.push(...filters.includedCategories.map((c) => c.toLowerCase()));
+  }
+
+  if (filters.excludedCategories && filters.excludedCategories.length > 0) {
+    const placeholders = filters.excludedCategories.map(() => "?").join(",");
+    conditions.push(`(m.category IS NULL OR LOWER(m.category) NOT IN (${placeholders}))`);
+    params.push(...filters.excludedCategories.map((c) => c.toLowerCase()));
   }
 
   if (filters.minNoPrice != null) {

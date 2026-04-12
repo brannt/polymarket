@@ -1,6 +1,17 @@
 import type { GammaEvent } from "../../polymarket/gamma-types";
 import type { QuoteMap, SpreadMap } from "../../polymarket/clob-types";
-import type { FetchRun, FetchWarning, MarketRecord, MarketSource } from "../domain/market";
+import type {
+  FetchRun,
+  FetchWarning,
+  MarketRecord,
+  MarketReview,
+  MarketSource,
+  MarketWithReview,
+  ReviewPatch,
+  ScreenerSettings,
+} from "../domain/market";
+
+// --- Provider ports ---
 
 export interface ProviderEventPage {
   events: GammaEvent[];
@@ -15,6 +26,8 @@ export interface MarketProvider {
   getBatchNoTokenQuotes(tokenIds: string[]): Promise<QuoteMap>;
   getBatchSpreads(tokenIds: string[]): Promise<SpreadMap>;
 }
+
+// --- Fetch run repository ports ---
 
 export interface FetchRunRepository {
   createFetchRun(source: MarketSource, requestParams?: Record<string, unknown>): FetchRun;
@@ -32,4 +45,51 @@ export interface FetchRunRepository {
 
 export interface MarketUpsertRepository {
   upsertMany(markets: MarketRecord[], fetchRunId: number): void;
+}
+
+// --- Query filter and result types ---
+
+export interface MarketListFilters {
+  source: MarketSource;
+  fetchRunId?: number | null;
+  search?: string | null;
+  category?: string | null;
+  includedCategories?: string[];
+  excludedCategories?: string[];
+  minNoPrice?: number | null;
+  maxNoPrice?: number | null;
+  minYesPrice?: number | null;
+  maxYesPrice?: number | null;
+  minLiquidity?: number | null;
+  maxSpread?: number | null;
+  minHoursToExpiry?: number | null;
+  maxHoursToExpiry?: number | null;
+  shortlistedOnly?: boolean;
+  hiddenOnly?: boolean;
+  excludeHidden?: boolean;
+  sortBy?: string;
+  sortDir?: "asc" | "desc";
+  limit?: number;
+  offset?: number;
+}
+
+export interface PaginatedMarkets {
+  items: MarketWithReview[];
+  total: number;
+}
+
+// --- Read repository ports ---
+
+export interface MarketReadRepository {
+  listMarkets(filters: MarketListFilters): PaginatedMarkets;
+  getMarketById(source: MarketSource, marketId: string): MarketWithReview | null;
+}
+
+export interface ReviewRepository {
+  upsertReview(patch: ReviewPatch): MarketReview;
+}
+
+export interface SettingsRepository {
+  getSettings(): ScreenerSettings;
+  updateSettings(settings: ScreenerSettings): ScreenerSettings;
 }

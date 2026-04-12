@@ -441,7 +441,8 @@ Add the provider boundary, normalization, enrichment, and transactional fetch or
 
 Verification: service tests prove mock fetch imports markets, live fetch normalization handles missing fields, and partial enrichment failures still save rows plus warnings.
 
-### [ ] Step: Implement Query, Screening, Review, And Settings APIs
+### [x] Step: Implement Query, Screening, Review, And Settings APIs
+<!-- chat-id: 197b22a1-49f9-4520-8d0d-13a24b3f18dd -->
 
 Spec refs: <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:1:242> <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:451:538>
 
