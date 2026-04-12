@@ -5,6 +5,12 @@ node_modules/
 dist/
 build/
 .cache/
+.next/
+coverage/
+playwright-report/
+test-results/
+tmp/
+.turbo/
 
 # Logs
 *.log
@@ -19,3 +25,6 @@ build/
 
 # Task/runtime artifacts
 .DS_Store
+.env.local
+.env.test.local
+.env.smoke.local

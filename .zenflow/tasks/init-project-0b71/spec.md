@@ -200,20 +200,32 @@ polymarket/
 │   └── mock/
 │       └── polymarket-events.json
 ├── tests/
+│   ├── fixtures/
+│   │   └── polymarket/
+│   ├── support/
+│   │   ├── db-test-utils.ts
+│   │   ├── mock-polymarket-server.ts
+│   │   └── test-env.ts
 │   ├── unit/
 │   │   ├── server/
 │   │   └── features/
 │   ├── integration/
 │   │   └── api/
 │   └── e2e/
+├── scripts/
+│   ├── agent-test.mjs
+│   └── smoke-test.mjs
 ├── public/
 ├── Dockerfile
 ├── docker-compose.yml
+├── docker-compose.test.yml
 ├── package.json
 ├── pnpm-lock.yaml
 ├── tsconfig.json
 ├── README.md
-└── .env.example
+├── .env.example
+├── .env.test
+└── .env.smoke
 ```
 
 ### Structure Rationale
@@ -1083,6 +1095,9 @@ Provide a self-contained Docker-based fallback for agents that need a hermetic e
   - the Next.js app
   - the mock Polymarket server
 - mount a disposable SQLite test volume or temp path
+
+Canonical Docker fallback command:
+- `docker compose -f docker-compose.yml -f docker-compose.test.yml up --build --abort-on-container-exit`
 
 This Docker path does not need to be the default local developer workflow, but it must be available for fully isolated agent-driven validation.
 
