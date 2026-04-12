@@ -245,12 +245,12 @@ Spec refs: <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:14:235> <.z
 
 Create comprehensive agent instructions for continued development.
 
-1. **Analyze the project structure** defined in the spec
-   - Treat `{@artifacts_path}/spec.md` as the source of truth for architectural, structural, dependency, naming, and code conventions
-   - Ensure the generated `AGENTS.md` explicitly instructs future agents to follow those conventions
-   - If `AGENTS.md` examples or commands reference project structure, they must match the module boundaries and dependency rules defined in the spec
+1. **Analyze the project structure** defined in the split spec
+   - Treat `{@artifacts_path}/spec.md` as the index only, and use the `Spec refs:` line for this step to load the relevant slices from `spec-core-foundation.md` and `spec-product-delivery.md`
+   - Ensure the root `AGENTS.md` explicitly instructs future agents to follow those conventions
+   - If `AGENTS.md` examples or commands reference project structure, they must match the module boundaries and dependency rules defined in the referenced split spec files
 
-2. **Create `{@artifacts_path}/AGENTS.md`** with:
+2. **Create or update the root `AGENTS.md`** with:
 
 ```markdown
 # [Project Name]
@@ -313,11 +313,11 @@ Create comprehensive agent instructions for continued development.
 | ... | ... |
 ```
 
-3. **Ensure the AGENTS.md enables autonomous development**:
+3. **Ensure the root `AGENTS.md` enables autonomous development**:
    - Commands should be copy-paste ready
    - Patterns should be clear and consistent
    - Common tasks should have step-by-step guides
-   - Architectural and code conventions from the spec should be restated as concrete development rules, not left implicit
+   - Architectural and code conventions from the referenced split spec files should be restated as concrete development rules, not left implicit
 
 ---
 
@@ -328,8 +328,9 @@ Spec refs: <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:1:567> <.ze
 
 Break down the implementation into concrete, testable tasks.
 
-1. **Review the spec** in `{@artifacts_path}/spec.md`
-   - Use the architectural, structural, and code conventions in the spec as planning constraints, not optional guidance
+1. **Review the split spec**
+   - Treat `{@artifacts_path}/spec.md` as the index only, and use the `Spec refs:` line for this step to load the relevant slices from `spec-core-foundation.md` and `spec-product-delivery.md`
+   - Use the architectural, structural, and code conventions in those referenced spec slices as planning constraints, not optional guidance
 
 2. **Create implementation tasks** that are:
    - Independently testable
@@ -376,10 +377,11 @@ Verification: [How to verify this works]
 ---
 
 ### [ ] Step: Scaffold The Next.js Monolith
+<!-- chat-id: 1af32619-e99e-46b0-93a5-cd4c468a3a7e -->
 
 Spec refs: <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:14:235>
 
-Create the repo skeleton and core developer tooling for the single-app Next.js + TypeScript + SQLite architecture described in `spec.md`.
+Create the repo skeleton and core developer tooling for the single-app Next.js + TypeScript + SQLite architecture described in the referenced split spec file.
 
 1. Initialize the Next.js App Router project under `src/` with TypeScript and pnpm.
 2. Add the minimal dependency set from the spec: `better-sqlite3`, Vitest, React Testing Library, Playwright, ESLint support, dependency-cruiser, and `simple-git-hooks`.
@@ -591,7 +593,7 @@ Create comprehensive project documentation.
 
 ## Development
 
-See [AGENTS.md](AGENTS.md) for development guidelines.
+See the root [AGENTS.md](AGENTS.md) for development guidelines.
 
 ### Running Tests
 
@@ -630,7 +632,7 @@ Prepare the project for delivery to the user.
 1. **Final verification**:
    - All tests pass
    - README instructions work
-   - AGENTS.md is complete
+   - root `AGENTS.md` is complete
    - No debug code or temporary files
 
 2. **Create handoff summary** in `{@artifacts_path}/handoff.md`:
@@ -653,7 +655,7 @@ Prepare the project for delivery to the user.
 | File | Purpose |
 |------|---------|
 | README.md | User documentation |
-| AGENTS.md | Development guidelines |
+| AGENTS.md | Root development guidelines |
 | ... | ... |
 
 ## Next Steps (Suggested Improvements)
