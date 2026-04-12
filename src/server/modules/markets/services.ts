@@ -24,7 +24,7 @@ import {
 } from "./application/market-fetch-service";
 import { createPolymarketProvider } from "../polymarket/polymarket-provider";
 import { createMockMarketProvider } from "../polymarket/mock-market-provider";
-import type { MarketSource, ScreenerSettings } from "./domain/market";
+import type { FetchRun, MarketSource, ScreenerSettings } from "./domain/market";
 import type { ScreenerRequestParams } from "./application/screener-service";
 
 // --- Dependency wiring ---
@@ -120,4 +120,9 @@ export function getScreenerSettings(): ScreenerSettings {
 export function updateScreenerSettings(settings: ScreenerSettings): ScreenerSettings {
   const db = getDb();
   return sqliteSettingsRepo.updateSettings(db, settings);
+}
+
+export function getLatestFetchRun(source: MarketSource): FetchRun | null {
+  const db = getDb();
+  return sqliteFetchRunRepo.getLatestFetchRun(db, source);
 }

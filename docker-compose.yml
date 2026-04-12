@@ -4,12 +4,15 @@ services:
       context: .
     env_file:
       - .env.example
+    environment:
+      - DATABASE_URL=/data/polymarket.db
     ports:
       - "3000:3000"
     volumes:
       - .:/app
       - /app/node_modules
-      - polymarket-data:/app/data
+      - /app/.next
+      - polymarket-data:/data
 
 volumes:
   polymarket-data:

@@ -399,6 +399,32 @@ describe("API Route Integration Tests", () => {
       const res = await PUT(req);
       expect(res.status).toBe(400);
     });
+
+    it("persists category changes across reads", async () => {
+      const { PUT, GET } = await import("../../src/app/api/settings/screener/route");
+      const putReq = new Request("http://localhost/api/settings/screener", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          includedCategories: ["War", "Diplomacy"],
+          excludedCategories: [],
+          preferredNoMin: 0.8,
+          preferredNoMax: 0.95,
+          preferredYesMin: 0.05,
+          preferredYesMax: 0.2,
+          minLiquidity: null,
+          maxSpread: null,
+        }),
+      });
+
+      await PUT(putReq);
+
+      const getRes = GET();
+      const body = await getRes.json();
+      expect(body.includedCategories).toEqual(["War", "Diplomacy"]);
+      expect(body.excludedCategories).toEqual([]);
+      expect(body.minLiquidity).toBeNull();
+    });
   });
 
   describe("GET /api/markets/export", () => {
@@ -433,6 +459,23 @@ describe("API Route Integration Tests", () => {
 
       expect(lines).toHaveLength(1); // header only
       expect(lines[0]).toContain("Market ID");
+    });
+
+    it("exports only filtered markets", async () => {
+      seedFetchRunAndMarkets("live", [
+        makeMarket({ marketId: "m1", title: "Ukraine ceasefire", category: "Politics" }),
+        makeMarket({ marketId: "m2", title: "Super Bowl", category: "Sports" }),
+      ]);
+
+      const { GET } = await import("../../src/app/api/markets/export/route");
+      const req = new Request("http://localhost/api/markets/export?source=live&applyDefaults=false&category=Politics");
+      const res = GET(req);
+      const csv = await res.text();
+      const lines = csv.split("\n");
+
+      expect(lines).toHaveLength(2); // header + 1 data row
+      expect(lines[1]).toContain("Ukraine ceasefire");
+      expect(lines[1]).not.toContain("Super Bowl");
     });
   });
 });

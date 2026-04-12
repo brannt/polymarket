@@ -36,7 +36,7 @@ export function FetchButton({ source }: FetchButtonProps) {
       } else {
         setResult({
           ok: true,
-          message: `Fetched ${data.marketCount} markets${data.warningCount > 0 ? ` (${data.warningCount} warnings)` : ""}`,
+          message: `${data.marketCount} markets${data.warningCount > 0 ? ` (${data.warningCount} warnings)` : ""}`,
         });
         router.refresh();
       }
@@ -51,7 +51,7 @@ export function FetchButton({ source }: FetchButtonProps) {
   }
 
   return (
-    <div className={styles.headerRight}>
+    <>
       <button
         className="btn"
         onClick={handleFetch}
@@ -66,6 +66,6 @@ export function FetchButton({ source }: FetchButtonProps) {
           {result.message}
         </span>
       )}
-    </div>
+    </>
   );
 }

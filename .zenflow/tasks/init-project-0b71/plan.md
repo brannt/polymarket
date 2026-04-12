@@ -458,7 +458,8 @@ Expose the PoC backend through thin Next.js route handlers that call application
 
 Verification: integration tests cover fetch, list filtering/sorting, detail retrieval, review persistence, settings updates, and CSV export responses.
 
-### [ ] Step: Build The Manual Screening Dashboard And Detail Workflow
+### [x] Step: Build The Manual Screening Dashboard And Detail Workflow
+<!-- chat-id: f41f3d98-67ed-4a6f-b47d-3ccc20d5af5a -->
 
 Spec refs: <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:251:364>
 
@@ -474,7 +475,8 @@ Implement the user-facing UI for fetching, scanning, inspecting, and reviewing m
 
 Verification: manual workflow works end-to-end in the browser for fetch, filter, inspect, shortlist, edit notes, set status, and open the external market URL.
 
-### [ ] Step: Add Settings UI, Mock Fallback, And Developer Ergonomics
+### [x] Step: Add Settings UI, Mock Fallback, And Developer Ergonomics
+<!-- chat-id: 38bf3602-3512-4c86-bfc7-b9787f5f1da3 -->
 
 Spec refs: <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:288:536>
 

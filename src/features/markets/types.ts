@@ -37,11 +37,23 @@ export interface MarketListItem {
   url: string | null;
 }
 
+export interface FetchRunInfo {
+  id: number;
+  status: "running" | "success" | "failed";
+  startedAt: string;
+  completedAt: string | null;
+  marketCount: number;
+  warningCount: number;
+  warnings: Array<{ code: string; message: string }>;
+  errorText: string | null;
+}
+
 export interface MarketListData {
   items: MarketListItem[];
   total: number;
   source: MarketSource;
   fetchRunId: number | null;
+  lastFetchRun: FetchRunInfo | null;
 }
 
 export interface FetchResponse {

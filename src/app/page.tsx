@@ -1,7 +1,8 @@
-import { queryMarketList } from "@/server/modules/markets/services";
+import { queryMarketList, getLatestFetchRun } from "@/server/modules/markets/services";
 import type { ScreenerRequestParams } from "@/server/modules/markets/application/screener-service";
 import { Dashboard } from "@/features/markets/components/dashboard";
 import type { MarketSource } from "@/server/modules/markets/domain/market";
+import type { FetchRunInfo } from "@/features/markets/types";
 
 function parseNum(val: string | string[] | undefined): number | null {
   if (typeof val !== "string" || val.trim() === "") return null;
@@ -49,6 +50,25 @@ export default async function DashboardPage({
     applyDefaults: parseBool(sp.applyDefaults) ?? true,
   };
 
+  let lastFetchRun: FetchRunInfo | null = null;
+  try {
+    const run = getLatestFetchRun(source);
+    if (run) {
+      lastFetchRun = {
+        id: run.id,
+        status: run.status,
+        startedAt: run.startedAt,
+        completedAt: run.completedAt ?? null,
+        marketCount: run.marketCount,
+        warningCount: run.warningCount,
+        warnings: run.warnings.map((w) => ({ code: w.code, message: w.message })),
+        errorText: run.errorText ?? null,
+      };
+    }
+  } catch {
+    // Ignore fetch run lookup failures
+  }
+
   let data;
   try {
     const result = queryMarketList(params);
@@ -57,6 +77,7 @@ export default async function DashboardPage({
       total: result.total,
       source: result.source,
       fetchRunId: result.fetchRunId,
+      lastFetchRun,
     };
   } catch {
     data = {
@@ -64,6 +85,7 @@ export default async function DashboardPage({
       total: 0,
       source,
       fetchRunId: null,
+      lastFetchRun,
     };
   }
 

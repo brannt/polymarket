@@ -100,6 +100,39 @@ describe("Fetch run repository", () => {
     const liveLatest = fetchRunRepo.getLatestSuccessfulFetchRunId(db, "live");
     expect(liveLatest).toBe(liveRun.id);
   });
+
+  it("returns latest fetch run regardless of status", () => {
+    const run1 = fetchRunRepo.createFetchRun(db, "mock");
+    fetchRunRepo.completeFetchRun(db, run1.id, "success", 3, []);
+
+    const run2 = fetchRunRepo.createFetchRun(db, "mock");
+    fetchRunRepo.completeFetchRun(db, run2.id, "failed", 0, [], "Timeout");
+
+    const latest = fetchRunRepo.getLatestFetchRun(db, "mock");
+    expect(latest).not.toBeNull();
+    expect(latest!.id).toBe(run2.id);
+    expect(latest!.status).toBe("failed");
+    expect(latest!.errorText).toBe("Timeout");
+  });
+
+  it("returns null when no fetch runs exist for source", () => {
+    const latest = fetchRunRepo.getLatestFetchRun(db, "live");
+    expect(latest).toBeNull();
+  });
+
+  it("preserves warnings in latest fetch run", () => {
+    const run = fetchRunRepo.createFetchRun(db, "mock");
+    fetchRunRepo.completeFetchRun(db, run.id, "success", 5, [
+      { code: "CLOB_ENRICH_FAIL", message: "Token not found" },
+      { code: "CLOB_TIMEOUT", message: "Request timed out" },
+    ]);
+
+    const latest = fetchRunRepo.getLatestFetchRun(db, "mock");
+    expect(latest!.warningCount).toBe(2);
+    expect(latest!.warnings).toHaveLength(2);
+    expect(latest!.warnings[0].code).toBe("CLOB_ENRICH_FAIL");
+    expect(latest!.warnings[1].code).toBe("CLOB_TIMEOUT");
+  });
 });
 
 describe("Market repository", () => {
@@ -515,5 +548,31 @@ describe("Settings repository", () => {
     expect(updated.maxSpread).toBeNull();
     expect(updated.minHoursToExpiry).toBeNull();
     expect(updated.maxHoursToExpiry).toBeNull();
+  });
+
+  it("round-trips custom category lists", () => {
+    const updated = settingsRepo.updateSettings(db, {
+      ...settingsRepo.DEFAULT_SCREENER_SETTINGS,
+      includedCategories: ["War", "Diplomacy"],
+      excludedCategories: ["Crypto", "Weather", "Esports"],
+    });
+
+    expect(updated.includedCategories).toEqual(["War", "Diplomacy"]);
+    expect(updated.excludedCategories).toEqual(["Crypto", "Weather", "Esports"]);
+
+    const reread = settingsRepo.getSettings(db);
+    expect(reread.includedCategories).toEqual(["War", "Diplomacy"]);
+    expect(reread.excludedCategories).toEqual(["Crypto", "Weather", "Esports"]);
+  });
+
+  it("round-trips empty category lists", () => {
+    const updated = settingsRepo.updateSettings(db, {
+      ...settingsRepo.DEFAULT_SCREENER_SETTINGS,
+      includedCategories: [],
+      excludedCategories: [],
+    });
+
+    expect(updated.includedCategories).toEqual([]);
+    expect(updated.excludedCategories).toEqual([]);
   });
 });
