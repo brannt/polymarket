@@ -1,4 +1,35 @@
 services:
+  mock-polymarket:
+    build:
+      context: .
+    command: ["npx", "tsx", "tests/support/mock-polymarket-server.ts"]
+    environment:
+      MOCK_POLYMARKET_PORT: "3101"
+    ports:
+      - "3101:3101"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:3101/health"]
+      interval: 2s
+      timeout: 5s
+      retries: 5
+
   app:
+    build:
+      context: .
+    command: ["pnpm", "dev", "--hostname", "0.0.0.0", "--port", "3000"]
     env_file:
       - .env.test
+    environment:
+      DATABASE_URL: /tmp/polymarket.test.db
+      POLYMARKET_GAMMA_BASE_URL: http://mock-polymarket:3101
+      POLYMARKET_CLOB_BASE_URL: http://mock-polymarket:3101
+    ports:
+      - "3000:3000"
+    depends_on:
+      mock-polymarket:
+        condition: service_healthy
+    volumes:
+      - test-data:/tmp
+
+volumes:
+  test-data:

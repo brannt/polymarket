@@ -392,7 +392,8 @@ Create the repo skeleton and core developer tooling for the single-app Next.js +
 
 Verification: `pnpm install`, `pnpm lint`, and `pnpm typecheck` complete successfully on the empty scaffold.
 
-### [ ] Step: Add Repo Safeguards And Shared Test Harness
+### [x] Step: Add Repo Safeguards And Shared Test Harness
+<!-- chat-id: df82d58b-a159-4759-82b4-edddb390bfd2 -->
 
 Spec refs: <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:305:567>
 

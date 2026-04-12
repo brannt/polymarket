@@ -1,1 +1,224 @@
-[]
+[
+  {
+    "id": "100001",
+    "ticker": "WILL-RUSSIA-UKRAINE-CEASEFIRE-2026",
+    "slug": "will-russia-ukraine-ceasefire-2026",
+    "title": "Will there be a Russia-Ukraine ceasefire before July 2026?",
+    "description": "This market resolves Yes if a formal ceasefire agreement between Russia and Ukraine is announced before July 1, 2026.",
+    "startDate": "2025-01-15T00:00:00Z",
+    "endDate": "2026-07-01T00:00:00Z",
+    "active": true,
+    "closed": false,
+    "archived": false,
+    "featured": false,
+    "restricted": false,
+    "liquidity": 125000,
+    "volume": 850000,
+    "category": "Politics",
+    "negRisk": false,
+    "enableOrderBook": true,
+    "commentCount": 42,
+    "markets": [
+      {
+        "id": "200001",
+        "question": "Will there be a Russia-Ukraine ceasefire before July 2026?",
+        "conditionId": "0xcondition_ceasefire_2026",
+        "slug": "will-russia-ukraine-ceasefire-2026",
+        "endDate": "2026-07-01T00:00:00Z",
+        "liquidity": "125000",
+        "description": "This market resolves Yes if a formal ceasefire agreement between Russia and Ukraine is announced before July 1, 2026.",
+        "outcomes": "[\"Yes\",\"No\"]",
+        "outcomePrices": "[\"0.12\",\"0.88\"]",
+        "volume": "850000",
+        "active": true,
+        "closed": false,
+        "marketMakerAddress": "0xmaker_ceasefire",
+        "enableOrderBook": true,
+        "acceptingOrders": true,
+        "volumeNum": 850000,
+        "liquidityNum": 125000,
+        "clobTokenIds": "[\"tok_ceasefire_yes\",\"tok_ceasefire_no\"]",
+        "bestBid": 0.11,
+        "bestAsk": 0.13,
+        "spread": 0.02,
+        "lastTradePrice": 0.12,
+        "createdAt": "2025-01-15T10:00:00Z",
+        "updatedAt": "2026-04-10T14:30:00Z"
+      }
+    ],
+    "tags": [
+      { "id": "t1", "label": "Geopolitics", "slug": "geopolitics" },
+      { "id": "t2", "label": "War", "slug": "war" }
+    ],
+    "categories": [
+      { "id": "c1", "label": "Politics", "slug": "politics" }
+    ]
+  },
+  {
+    "id": "100002",
+    "ticker": "US-CHINA-SANCTIONS-2026",
+    "slug": "will-us-impose-new-china-sanctions-q2-2026",
+    "title": "Will the US impose new sanctions on China in Q2 2026?",
+    "description": "Resolves Yes if the US government announces new economic sanctions specifically targeting China between April 1 and June 30, 2026.",
+    "startDate": "2026-01-10T00:00:00Z",
+    "endDate": "2026-06-30T23:59:59Z",
+    "active": true,
+    "closed": false,
+    "archived": false,
+    "featured": false,
+    "restricted": false,
+    "liquidity": 95000,
+    "volume": 420000,
+    "category": "Politics",
+    "negRisk": false,
+    "enableOrderBook": true,
+    "commentCount": 18,
+    "markets": [
+      {
+        "id": "200002",
+        "question": "Will the US impose new sanctions on China in Q2 2026?",
+        "conditionId": "0xcondition_china_sanctions",
+        "slug": "will-us-impose-new-china-sanctions-q2-2026",
+        "endDate": "2026-06-30T23:59:59Z",
+        "liquidity": "95000",
+        "description": "Resolves Yes if the US government announces new economic sanctions specifically targeting China between April 1 and June 30, 2026.",
+        "outcomes": "[\"Yes\",\"No\"]",
+        "outcomePrices": "[\"0.15\",\"0.85\"]",
+        "volume": "420000",
+        "active": true,
+        "closed": false,
+        "marketMakerAddress": "0xmaker_sanctions",
+        "enableOrderBook": true,
+        "acceptingOrders": true,
+        "volumeNum": 420000,
+        "liquidityNum": 95000,
+        "clobTokenIds": "[\"tok_sanctions_yes\",\"tok_sanctions_no\"]",
+        "bestBid": 0.14,
+        "bestAsk": 0.16,
+        "spread": 0.02,
+        "lastTradePrice": 0.15,
+        "createdAt": "2026-01-10T12:00:00Z",
+        "updatedAt": "2026-04-10T08:00:00Z"
+      }
+    ],
+    "tags": [
+      { "id": "t1", "label": "Geopolitics", "slug": "geopolitics" },
+      { "id": "t3", "label": "Sanctions", "slug": "sanctions" }
+    ],
+    "categories": [
+      { "id": "c1", "label": "Politics", "slug": "politics" }
+    ]
+  },
+  {
+    "id": "100005",
+    "ticker": "NATO-NEW-MEMBER-2026",
+    "slug": "will-nato-admit-new-member-2026",
+    "title": "Will NATO admit a new member state in 2026?",
+    "description": "This market resolves Yes if any country formally becomes a NATO member state during 2026.",
+    "startDate": "2025-12-01T00:00:00Z",
+    "endDate": "2026-12-31T23:59:59Z",
+    "active": true,
+    "closed": false,
+    "archived": false,
+    "featured": false,
+    "restricted": false,
+    "liquidity": 45000,
+    "volume": 180000,
+    "category": "Politics",
+    "negRisk": false,
+    "enableOrderBook": true,
+    "commentCount": 8,
+    "markets": [
+      {
+        "id": "200005",
+        "question": "Will NATO admit a new member state in 2026?",
+        "conditionId": "0xcondition_nato_2026",
+        "slug": "will-nato-admit-new-member-2026",
+        "endDate": "2026-12-31T23:59:59Z",
+        "liquidity": "45000",
+        "description": "This market resolves Yes if any country formally becomes a NATO member state during 2026.",
+        "outcomes": "[\"Yes\",\"No\"]",
+        "outcomePrices": "[\"0.08\",\"0.92\"]",
+        "volume": "180000",
+        "active": true,
+        "closed": false,
+        "marketMakerAddress": "0xmaker_nato",
+        "enableOrderBook": true,
+        "acceptingOrders": true,
+        "volumeNum": 180000,
+        "liquidityNum": 45000,
+        "clobTokenIds": "[\"tok_nato_yes\",\"tok_nato_no\"]",
+        "bestBid": 0.07,
+        "bestAsk": 0.09,
+        "spread": 0.02,
+        "lastTradePrice": 0.08,
+        "createdAt": "2025-12-01T10:00:00Z",
+        "updatedAt": "2026-04-09T20:00:00Z"
+      }
+    ],
+    "tags": [
+      { "id": "t1", "label": "Geopolitics", "slug": "geopolitics" },
+      { "id": "t8", "label": "NATO", "slug": "nato" },
+      { "id": "t9", "label": "Diplomacy", "slug": "diplomacy" }
+    ],
+    "categories": [
+      { "id": "c1", "label": "Politics", "slug": "politics" }
+    ]
+  },
+  {
+    "id": "100007",
+    "ticker": "IRAN-NUCLEAR-DEAL-2026",
+    "slug": "will-iran-sign-new-nuclear-deal-2026",
+    "title": "Will Iran sign a new nuclear deal in 2026?",
+    "description": "Resolves Yes if Iran enters a new formal nuclear agreement with any combination of world powers in 2026.",
+    "startDate": "2026-01-01T00:00:00Z",
+    "endDate": "2026-12-31T23:59:59Z",
+    "active": true,
+    "closed": false,
+    "archived": false,
+    "featured": false,
+    "restricted": false,
+    "liquidity": 35000,
+    "volume": 120000,
+    "category": "Politics",
+    "negRisk": false,
+    "enableOrderBook": true,
+    "commentCount": 12,
+    "markets": [
+      {
+        "id": "200007",
+        "question": "Will Iran sign a new nuclear deal in 2026?",
+        "conditionId": "0xcondition_iran_nuclear",
+        "slug": "will-iran-sign-new-nuclear-deal-2026",
+        "endDate": "2026-12-31T23:59:59Z",
+        "liquidity": "35000",
+        "description": "Resolves Yes if Iran enters a new formal nuclear agreement with any combination of world powers in 2026.",
+        "outcomes": "[\"Yes\",\"No\"]",
+        "outcomePrices": "[\"0.05\",\"0.95\"]",
+        "volume": "120000",
+        "active": true,
+        "closed": false,
+        "marketMakerAddress": "0xmaker_iran_nuclear",
+        "enableOrderBook": true,
+        "acceptingOrders": true,
+        "volumeNum": 120000,
+        "liquidityNum": 35000,
+        "clobTokenIds": "[\"tok_iran_nuke_yes\",\"tok_iran_nuke_no\"]",
+        "bestBid": 0.04,
+        "bestAsk": 0.06,
+        "spread": 0.02,
+        "lastTradePrice": 0.05,
+        "createdAt": "2026-01-01T10:00:00Z",
+        "updatedAt": "2026-04-10T06:00:00Z"
+      }
+    ],
+    "tags": [
+      { "id": "t1", "label": "Geopolitics", "slug": "geopolitics" },
+      { "id": "t12", "label": "Nuclear", "slug": "nuclear" },
+      { "id": "t9", "label": "Diplomacy", "slug": "diplomacy" }
+    ],
+    "categories": [
+      { "id": "c1", "label": "Politics", "slug": "politics" }
+    ]
+  }
+]

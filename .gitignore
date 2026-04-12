@@ -19,6 +19,9 @@ yarn-error.log*
 *.sqlite-shm
 *.sqlite-wal
 *.db
+*.db-wal
+*.db-shm
+data/test/
 
 .env
 .env.local

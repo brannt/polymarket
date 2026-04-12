@@ -1,0 +1,10 @@
+{
+  "tok_ceasefire_no": { "BUY": 0.87, "SELL": 0.89 },
+  "tok_sanctions_no": { "BUY": 0.84, "SELL": 0.86 },
+  "tok_btc100k_no": { "BUY": 0.34, "SELL": 0.36 },
+  "tok_repub2028_no": { "BUY": 0.47, "SELL": 0.49 },
+  "tok_nato_no": { "BUY": 0.91, "SELL": 0.93 },
+  "tok_chiefs_no": { "BUY": 0.81, "SELL": 0.83 },
+  "tok_iran_nuke_no": { "BUY": 0.94, "SELL": 0.96 },
+  "tok_hurricane_no": { "BUY": 0.86, "SELL": 0.92 }
+}
