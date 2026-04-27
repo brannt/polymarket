@@ -16,8 +16,8 @@ export default function SettingsPage() {
     preferredYesMax: settings.preferredYesMax,
     minLiquidity: settings.minLiquidity ?? null,
     maxSpread: settings.maxSpread ?? null,
-    minHoursToExpiry: settings.minHoursToExpiry ?? null,
-    maxHoursToExpiry: settings.maxHoursToExpiry ?? null,
+    expiryAfter: settings.expiryAfter ?? null,
+    expiryBefore: settings.expiryBefore ?? null,
   };
 
   return (

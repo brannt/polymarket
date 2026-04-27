@@ -252,13 +252,13 @@ export function listMarkets(
     params.push(filters.maxSpread);
   }
 
-  if (filters.minHoursToExpiry != null) {
-    conditions.push("m.expiry_time > datetime('now', '+' || ? || ' hours')");
-    params.push(filters.minHoursToExpiry);
+  if (filters.expiryAfter != null) {
+    conditions.push("m.expiry_time >= ?");
+    params.push(filters.expiryAfter);
   }
-  if (filters.maxHoursToExpiry != null) {
-    conditions.push("m.expiry_time <= datetime('now', '+' || ? || ' hours')");
-    params.push(filters.maxHoursToExpiry);
+  if (filters.expiryBefore != null) {
+    conditions.push("m.expiry_time <= ?");
+    params.push(filters.expiryBefore);
   }
 
   if (filters.shortlistedOnly) {

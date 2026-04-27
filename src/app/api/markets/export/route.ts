@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { exportMarketsCsv } from "@/server/modules/markets/services";
 import type { ScreenerRequestParams } from "@/server/modules/markets/application/screener-service";
-import { parseNumber, parseBoolean, parseSource, parseSortBy, parseSortDir } from "@/server/http/validation";
+import { parseNumber, parseBoolean, parseSource, parseSortBy, parseSortDir, parseIsoDate } from "@/server/http/validation";
 
 export function GET(request: Request) {
   try {
@@ -18,8 +18,8 @@ export function GET(request: Request) {
       noMax: parseNumber(sp.get("noMax")),
       minLiquidity: parseNumber(sp.get("minLiquidity")),
       maxSpread: parseNumber(sp.get("maxSpread")),
-      minHoursToExpiry: parseNumber(sp.get("minHoursToExpiry")),
-      maxHoursToExpiry: parseNumber(sp.get("maxHoursToExpiry")),
+      expiryAfter: parseIsoDate(sp.get("expiryAfter")),
+      expiryBefore: parseIsoDate(sp.get("expiryBefore")),
       shortlistedOnly: parseBoolean(sp.get("shortlistedOnly")) ?? false,
       includeHidden: parseBoolean(sp.get("includeHidden")) ?? false,
       sortBy: parseSortBy(sp.get("sortBy")),

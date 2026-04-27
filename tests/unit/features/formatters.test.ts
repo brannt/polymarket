@@ -127,6 +127,18 @@ describe("formatExpiryDate", () => {
     expect(result).toContain("2025");
   });
 
+
+  it("formats future dates correctly (regression: formatRelativeTime showed 'just now')", () => {
+    // Use mid-day to avoid timezone boundary issues
+    const futureDate = "2027-06-15T12:00:00Z";
+    const result = formatExpiryDate(futureDate);
+    expect(result).toContain("Jun");
+    expect(result).toContain("15");
+    expect(result).toContain("2027");
+    // Verify formatRelativeTime would be WRONG for this use case
+    expect(formatRelativeTime(futureDate)).toBe("just now");
+  });
+
   it("returns dash for null", () => {
     expect(formatExpiryDate(null)).toBe("\u2014");
   });

@@ -72,8 +72,8 @@ export interface MarketListFilters {
   maxYesPrice?: number | null;
   minLiquidity?: number | null;
   maxSpread?: number | null;
-  minHoursToExpiry?: number | null;
-  maxHoursToExpiry?: number | null;
+  expiryAfter?: string | null;
+  expiryBefore?: string | null;
   shortlistedOnly?: boolean;
   hiddenOnly?: boolean;
   excludeHidden?: boolean;

@@ -12,8 +12,8 @@ export interface ScreenerRequestParams {
   noMax?: number | null;
   minLiquidity?: number | null;
   maxSpread?: number | null;
-  minHoursToExpiry?: number | null;
-  maxHoursToExpiry?: number | null;
+  expiryAfter?: string | null;
+  expiryBefore?: string | null;
   shortlistedOnly?: boolean;
   includeHidden?: boolean;
   sortBy?: string | null;
@@ -108,17 +108,20 @@ export function buildMarketListFilters(
     filters.maxSpread = settings.maxSpread;
   }
 
-  // Expiry windows
-  if (params.minHoursToExpiry != null) {
-    filters.minHoursToExpiry = params.minHoursToExpiry;
-  } else if (applyDefaults && settings.minHoursToExpiry != null) {
-    filters.minHoursToExpiry = settings.minHoursToExpiry;
+  // Expiry date range — always floor to today so expired markets never show
+  if (params.expiryAfter != null) {
+    filters.expiryAfter = params.expiryAfter;
+  } else if (applyDefaults && settings.expiryAfter != null) {
+    filters.expiryAfter = settings.expiryAfter;
+  } else {
+    // Default: hide expired markets even when no explicit expiryAfter is set
+    filters.expiryAfter = new Date().toISOString().slice(0, 10);
   }
 
-  if (params.maxHoursToExpiry != null) {
-    filters.maxHoursToExpiry = params.maxHoursToExpiry;
-  } else if (applyDefaults && settings.maxHoursToExpiry != null) {
-    filters.maxHoursToExpiry = settings.maxHoursToExpiry;
+  if (params.expiryBefore != null) {
+    filters.expiryBefore = params.expiryBefore;
+  } else if (applyDefaults && settings.expiryBefore != null) {
+    filters.expiryBefore = settings.expiryBefore;
   }
 
   // Shortlist / hidden

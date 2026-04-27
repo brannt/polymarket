@@ -94,6 +94,32 @@ export function MarketTable({ items: initialItems, total, source }: MarketTableP
     }
   }
 
+  async function toggleDismiss(marketId: string, current: boolean) {
+    setItems((prev) =>
+      prev.map((item) =>
+        item.marketId === marketId
+          ? { ...item, hidden: !current }
+          : item,
+      ),
+    );
+    try {
+      const res = await fetch(`/api/markets/${marketId}/review`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hidden: !current, source }),
+      });
+      if (!res.ok) throw new Error("Failed to update");
+    } catch {
+      setItems((prev) =>
+        prev.map((item) =>
+          item.marketId === marketId
+            ? { ...item, hidden: current }
+            : item,
+        ),
+      );
+    }
+  }
+
   const currentSort = searchParams.get("sortBy") ?? "noPrice";
   const currentDir = searchParams.get("sortDir") ?? "desc";
 
@@ -137,6 +163,7 @@ export function MarketTable({ items: initialItems, total, source }: MarketTableP
           <thead>
             <tr>
               <th style={{ width: 32 }}></th>
+              <th style={{ width: 32 }}></th>
               {sortHeader("Title", "title")}
               <th>Category</th>
               {sortHeader("YES", "yesPrice")}
@@ -170,6 +197,22 @@ export function MarketTable({ items: initialItems, total, source }: MarketTableP
                     }
                   >
                     {item.shortlisted ? "\u2605" : "\u2606"}
+                  </button>
+                </td>
+                <td>
+                  <button
+                    className={`${styles.dismissBtn} ${item.hidden ? styles.dismissBtnActive : ""}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleDismiss(item.marketId, item.hidden);
+                    }}
+                    title={
+                      item.hidden
+                        ? "Restore market"
+                        : "Dismiss market"
+                    }
+                  >
+                    {item.hidden ? "↩" : "✕"}
                   </button>
                 </td>
                 <td className={styles.titleCell}>

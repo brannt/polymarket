@@ -41,3 +41,15 @@ export function parseSortBy(value: string | null): string | null {
   if (value && VALID_SORT_BY.has(value)) return value;
   return null;
 }
+
+export function parseIsoDate(value: string | null): string | null {
+  if (value == null || value.trim() === "") return null;
+  const trimmed = value.trim();
+  // Accept YYYY-MM-DD (date-only) or full ISO 8601
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return `${trimmed}T00:00:00Z`;
+  }
+  const parsed = new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toISOString();
+}

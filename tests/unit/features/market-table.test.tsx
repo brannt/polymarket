@@ -120,6 +120,29 @@ describe("MarketTable", () => {
     expect(screen.getByText(/page 1 of 2/)).toBeInTheDocument();
   });
 
+  it("displays future expiry as a date, not relative time (regression)", () => {
+    // Regression: formatRelativeTime on future dates showed "just now"
+    const futureItem = {
+      ...sampleItem,
+      expiryTime: "2027-06-15T12:00:00Z",
+      timeToExpiryHours: 10000,
+    };
+    render(
+      <MarketTable items={[futureItem]} total={1} source="live" />,
+    );
+    // formatExpiryDate renders "Jun 15, 2027" — NOT "just now"
+    expect(screen.getByText(/Jun.*15.*2027/)).toBeInTheDocument();
+  });
+
+  it("renders category pill from tag-derived category (regression)", () => {
+    // Regression: Polymarket API returns null category; derived from tags
+    const itemWithCategory = { ...sampleItem, category: "Geopolitics" };
+    render(
+      <MarketTable items={[itemWithCategory]} total={1} source="live" />,
+    );
+    expect(screen.getByText("Geopolitics")).toBeInTheDocument();
+  });
+
   it("toggles shortlist on click", async () => {
     global.fetch = vi.fn().mockResolvedValue({ ok: true });
     const user = userEvent.setup();

@@ -368,8 +368,8 @@ describe("API Route Integration Tests", () => {
           preferredYesMax: 0.25,
           minLiquidity: 5000,
           maxSpread: 0.05,
-          minHoursToExpiry: 48,
-          maxHoursToExpiry: 720,
+          expiryAfter: "2026-05-01T00:00:00Z",
+          expiryBefore: "2027-01-01T00:00:00Z",
         }),
       });
 
@@ -383,7 +383,7 @@ describe("API Route Integration Tests", () => {
       const getRes = GET();
       const getBody = await getRes.json();
       expect(getBody.preferredNoMin).toBe(0.75);
-      expect(getBody.maxHoursToExpiry).toBe(720);
+      expect(getBody.expiryBefore).toBe("2027-01-01T00:00:00Z");
     });
 
     it("rejects invalid settings", async () => {

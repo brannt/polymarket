@@ -188,30 +188,32 @@ export function SettingsForm({ initial }: SettingsFormProps) {
             />
           </div>
           <div className={styles.field}>
-            <label>Min hours to expiry</label>
+            <label>Expiry after</label>
             <input
-              type="number"
-              step="1"
-              min="0"
-              value={values.minHoursToExpiry ?? ""}
+              type="date"
+              value={values.expiryAfter ? values.expiryAfter.slice(0, 10) : ""}
               onChange={(e) =>
-                handleNumericChange("minHoursToExpiry", e.target.value, true)
+                setField(
+                  "expiryAfter",
+                  e.target.value ? `${e.target.value}T00:00:00Z` : null,
+                )
               }
-              placeholder="No minimum"
             />
+            <span className={styles.hint}>Only show markets expiring after this date</span>
           </div>
           <div className={styles.field}>
-            <label>Max hours to expiry</label>
+            <label>Expiry before</label>
             <input
-              type="number"
-              step="1"
-              min="0"
-              value={values.maxHoursToExpiry ?? ""}
+              type="date"
+              value={values.expiryBefore ? values.expiryBefore.slice(0, 10) : ""}
               onChange={(e) =>
-                handleNumericChange("maxHoursToExpiry", e.target.value, true)
+                setField(
+                  "expiryBefore",
+                  e.target.value ? `${e.target.value}T23:59:59Z` : null,
+                )
               }
-              placeholder="No maximum"
             />
+            <span className={styles.hint}>Only show markets expiring before this date</span>
           </div>
         </div>
       </div>

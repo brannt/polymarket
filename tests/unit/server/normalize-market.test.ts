@@ -183,6 +183,69 @@ describe("normalizeEventToMarkets", () => {
     expect(markets[0].category).toBe("Geopolitics");
   });
 
+  it("derives category from tags when event.category is null (regression: Polymarket returns null category)", () => {
+    const event = makeEvent({
+      category: undefined,
+      tags: [
+        { id: "t1", label: "India", slug: "india" },
+        { id: "t2", label: "Politics", slug: "politics" },
+        { id: "t3", label: "China", slug: "china" },
+        { id: "t4", label: "Geopolitics", slug: "geopolitics" },
+      ],
+      markets: [
+        {
+          id: "200001",
+          category: undefined as unknown as string | null,
+          question: "China-India clash?",
+          outcomes: '["Yes","No"]',
+          outcomePrices: '["0.10","0.90"]',
+          active: true,
+          closed: false,
+        },
+      ],
+    });
+
+    const markets = normalizeEventToMarkets(event, CTX);
+    // "Politics" is higher priority than "Geopolitics" in the known category list
+    expect(markets[0].category).toBe("Politics");
+  });
+
+  it("returns null category when no tags match known categories", () => {
+    const event = makeEvent({
+      category: undefined,
+      tags: [
+        { id: "t1", label: "India", slug: "india" },
+        { id: "t2", label: "Nuclear", slug: "nuclear" },
+      ],
+      markets: [
+        {
+          id: "200001",
+          category: undefined as unknown as string | null,
+          question: "Test?",
+          outcomes: '["Yes","No"]',
+          outcomePrices: '["0.50","0.50"]',
+          active: true,
+          closed: false,
+        },
+      ],
+    });
+
+    const markets = normalizeEventToMarkets(event, CTX);
+    expect(markets[0].category).toBeNull();
+  });
+
+  it("prefers explicit event.category over tag-derived category", () => {
+    const event = makeEvent({
+      category: "Sanctions",
+      tags: [
+        { id: "t1", label: "Politics", slug: "politics" },
+      ],
+    });
+
+    const markets = normalizeEventToMarkets(event, CTX);
+    expect(markets[0].category).toBe("Sanctions");
+  });
+
   it("returns empty array for events with no markets", () => {
     const event = makeEvent({ markets: [] });
     expect(normalizeEventToMarkets(event, CTX)).toEqual([]);

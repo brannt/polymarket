@@ -11,8 +11,8 @@ interface SettingsRow {
   preferred_yes_max: number;
   min_liquidity: number | null;
   max_spread: number | null;
-  min_hours_to_expiry: number | null;
-  max_hours_to_expiry: number | null;
+  expiry_after: string | null;
+  expiry_before: string | null;
   updated_at: string;
 }
 
@@ -26,8 +26,8 @@ function rowToDomain(row: SettingsRow): ScreenerSettings {
     preferredYesMax: row.preferred_yes_max,
     minLiquidity: row.min_liquidity,
     maxSpread: row.max_spread,
-    minHoursToExpiry: row.min_hours_to_expiry,
-    maxHoursToExpiry: row.max_hours_to_expiry,
+    expiryAfter: row.expiry_after,
+    expiryBefore: row.expiry_before,
   };
 }
 
@@ -58,10 +58,10 @@ export const DEFAULT_SCREENER_SETTINGS: ScreenerSettings = {
   preferredNoMax: 0.95,
   preferredYesMin: 0.05,
   preferredYesMax: 0.2,
-  minLiquidity: 5000,
-  maxSpread: null,
-  minHoursToExpiry: 24,
-  maxHoursToExpiry: null,
+  minLiquidity: 10000,
+  maxSpread: 0.05,
+  expiryAfter: null,
+  expiryBefore: null,
 };
 
 export function getSettings(db: Database.Database): ScreenerSettings {
@@ -81,7 +81,7 @@ export function updateSettings(
     `INSERT INTO screener_settings (
       id, included_categories_json, excluded_categories_json,
       preferred_no_min, preferred_no_max, preferred_yes_min, preferred_yes_max,
-      min_liquidity, max_spread, min_hours_to_expiry, max_hours_to_expiry,
+      min_liquidity, max_spread, expiry_after, expiry_before,
       updated_at
     ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
@@ -93,8 +93,8 @@ export function updateSettings(
       preferred_yes_max = excluded.preferred_yes_max,
       min_liquidity = excluded.min_liquidity,
       max_spread = excluded.max_spread,
-      min_hours_to_expiry = excluded.min_hours_to_expiry,
-      max_hours_to_expiry = excluded.max_hours_to_expiry,
+      expiry_after = excluded.expiry_after,
+      expiry_before = excluded.expiry_before,
       updated_at = excluded.updated_at`,
   ).run(
     JSON.stringify(settings.includedCategories),
@@ -105,8 +105,8 @@ export function updateSettings(
     settings.preferredYesMax,
     settings.minLiquidity ?? null,
     settings.maxSpread ?? null,
-    settings.minHoursToExpiry ?? null,
-    settings.maxHoursToExpiry ?? null,
+    settings.expiryAfter ?? null,
+    settings.expiryBefore ?? null,
     now,
   );
 

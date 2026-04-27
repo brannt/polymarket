@@ -291,6 +291,37 @@ describe("MarketFetchService", () => {
     expect(result.marketCount).toBe(0);
   });
 
+  it("skips already-expired markets before enrichment and upsert", async () => {
+    const futureEvent = makeTestEvent("e1", "m1");
+    const expiredEvent = makeTestEvent("e2", "m2", {
+      endDate: "2020-01-01T00:00:00Z",
+      markets: [
+        {
+          id: "m2",
+          question: "Already expired?",
+          endDate: "2020-01-01T00:00:00Z",
+          outcomes: '["Yes","No"]',
+          outcomePrices: '["0.10","0.90"]',
+          clobTokenIds: '["tok_m2_yes","tok_m2_no"]',
+          active: true,
+          closed: false,
+        },
+      ],
+    });
+    const provider = createStubProvider([futureEvent, expiredEvent]);
+    const deps = makeDeps(db, provider);
+
+    const result = await executeFetch(deps, "mock");
+
+    expect(result.fetchRun.status).toBe("success");
+    expect(result.marketCount).toBe(1);
+    expect(result.warnings.some((w) => w.code === "EXPIRED_MARKETS_SKIPPED")).toBe(true);
+
+    const listed = marketRepoImpl.listMarkets(db, { source: "mock" });
+    expect(listed.total).toBe(1);
+    expect(listed.items[0].marketId).toBe("m1");
+  });
+
   describe("pre-screening with settings", () => {
     const defaultSettings: ScreenerSettings = {
       includedCategories: ["Politics", "Geopolitics"],
@@ -301,8 +332,8 @@ describe("MarketFetchService", () => {
       preferredYesMax: 0.2,
       minLiquidity: 10000,
       maxSpread: 0.1,
-      minHoursToExpiry: 24,
-      maxHoursToExpiry: null,
+      expiryAfter: null,
+      expiryBefore: null,
     };
 
     it("filters out markets in excluded categories before CLOB enrichment", async () => {

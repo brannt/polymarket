@@ -53,8 +53,8 @@ export function FilterPanel() {
     get("yesMax") ||
     get("minLiquidity") ||
     get("maxSpread") ||
-    get("minHoursToExpiry") ||
-    get("maxHoursToExpiry") ||
+    get("expiryAfter") ||
+    get("expiryBefore") ||
     get("shortlistedOnly") ||
     get("includeHidden");
 
@@ -237,28 +237,22 @@ export function FilterPanel() {
             />
           </div>
           <div className={styles.filterGroup}>
-            <label>Min hours to expiry</label>
+            <label>Expiry after</label>
             <input
-              type="number"
-              step="1"
-              min="0"
-              placeholder="48"
-              defaultValue={get("minHoursToExpiry")}
-              onBlur={(e) =>
-                update({ minHoursToExpiry: e.target.value || null })
+              type="date"
+              defaultValue={get("expiryAfter")}
+              onChange={(e) =>
+                update({ expiryAfter: e.target.value || null })
               }
             />
           </div>
           <div className={styles.filterGroup}>
-            <label>Max hours to expiry</label>
+            <label>Expiry before</label>
             <input
-              type="number"
-              step="1"
-              min="0"
-              placeholder=""
-              defaultValue={get("maxHoursToExpiry")}
-              onBlur={(e) =>
-                update({ maxHoursToExpiry: e.target.value || null })
+              type="date"
+              defaultValue={get("expiryBefore")}
+              onChange={(e) =>
+                update({ expiryBefore: e.target.value || null })
               }
             />
           </div>

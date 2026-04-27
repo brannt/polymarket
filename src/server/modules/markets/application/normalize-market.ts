@@ -44,8 +44,54 @@ function deriveUrl(event: GammaEvent, market: GammaMarket): string | null {
   return null;
 }
 
+/**
+ * Known category labels in priority order.
+ * Polymarket's Gamma API returns `category: null` on all live events —
+ * the only categorisation data lives in `event.tags[].label`.
+ * When the explicit category field is empty we scan tags for the first
+ * label that matches this list, giving every market a usable category
+ * for the screener's include/exclude filters.
+ */
+const CATEGORY_TAG_PRIORITY: string[] = [
+  "Politics",
+  "Geopolitics",
+  "Elections",
+  "Government",
+  "War",
+  "Sanctions",
+  "Diplomacy",
+  "Finance",
+  "Crypto",
+  "Sports",
+  "Esports",
+  "Weather",
+  "Science",
+  "Tech",
+  "Entertainment",
+  "Culture",
+  "Business",
+  "Economy",
+  "Health",
+  "AI",
+];
+
+const CATEGORY_TAG_SET = new Map(CATEGORY_TAG_PRIORITY.map((c) => [c.toLowerCase(), c]));
+
 function deriveCategory(event: GammaEvent, market: GammaMarket): string | null {
-  return event.category ?? market.category ?? null;
+  // Prefer explicit category if the API ever starts populating it
+  if (event.category) return event.category;
+  if (market.category) return market.category;
+
+  // Fall back to the first tag that matches a known category
+  if (event.tags) {
+    for (const tag of event.tags) {
+      if (!tag.label) continue;
+      const match = CATEGORY_TAG_SET.get(tag.label.toLowerCase());
+      if (match) return match;
+    }
+  }
+
+  return null;
 }
 
 function deriveTags(event: GammaEvent): string[] {

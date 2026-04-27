@@ -49,10 +49,8 @@ function buildFetchFilters(settings?: ScreenerSettings | null): FetchFilterOptio
     filters.liquidityMin = settings.minLiquidity;
   }
 
-  if (settings?.minHoursToExpiry != null) {
-    const now = new Date();
-    const minExpiry = new Date(now.getTime() + settings.minHoursToExpiry * 60 * 60 * 1000);
-    filters.endDateMin = minExpiry.toISOString();
+  if (settings?.expiryAfter != null) {
+    filters.endDateMin = settings.expiryAfter;
   }
 
   return filters;
@@ -265,21 +263,36 @@ export async function executeFetch(
     warnings.push(...fetchWarnings);
 
     // Phase 2: Normalize events into market records
+    const now = new Date();
     const ctx: NormalizeContext = {
       source,
       fetchRunId: run.id,
-      fetchedAt: new Date().toISOString(),
+      fetchedAt: now.toISOString(),
     };
     const allMarkets = flattenEventsToMarkets(events, ctx);
 
+    // Drop markets that have already expired — saves CLOB calls and DB space
+    const markets = allMarkets.filter((m) => {
+      if (!m.expiryTime) return true; // keep markets with no expiry info
+      return new Date(m.expiryTime).getTime() > now.getTime();
+    });
+
+    if (allMarkets.length !== markets.length) {
+      warnings.push({
+        code: "EXPIRED_MARKETS_SKIPPED",
+        message: `Skipped ${allMarkets.length - markets.length} already-expired markets`,
+        context: { total: allMarkets.length, kept: markets.length },
+      });
+    }
+
     // Phase 3: Pre-screen to separate candidates from irrelevant markets
-    const { candidates, excluded, skippedCount } = preScreenMarkets(allMarkets, settings);
+    const { candidates, excluded, skippedCount } = preScreenMarkets(markets, settings);
 
     if (skippedCount > 0) {
       warnings.push({
         code: "PRE_SCREEN_FILTERED",
-        message: `Pre-screening filtered out ${skippedCount} of ${allMarkets.length} markets (category/price mismatch)`,
-        context: { totalMarkets: allMarkets.length, candidates: candidates.length, filtered: skippedCount },
+        message: `Pre-screening filtered out ${skippedCount} of ${markets.length} markets (category/price mismatch)`,
+        context: { totalMarkets: markets.length, candidates: candidates.length, filtered: skippedCount },
       });
     }
 

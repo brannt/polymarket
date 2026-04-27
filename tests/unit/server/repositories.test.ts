@@ -220,6 +220,55 @@ describe("Market repository", () => {
     expect(result.items[0].category).toBe("Politics");
   });
 
+  it("includes markets matching included list via category, tags, or labels", () => {
+    marketRepo.upsertMany(
+      db,
+      [
+        makeMarket({ marketId: "m1", category: "Politics" }),
+        // category null but labels=["Politics"] (default) -> matches via labels
+        makeMarket({ marketId: "m2", category: null }),
+        // explicit Sports across all signals -> excluded
+        makeMarket({
+          marketId: "m3",
+          category: "Sports",
+          tags: ["Sports"],
+          labels: ["Sports"],
+        }),
+      ],
+      fetchRunId,
+    );
+
+    const result = marketRepo.listMarkets(db, {
+      source: "mock",
+      includedCategories: ["Politics"],
+    });
+    // m1 matches via category, m2 matches via labels, m3 excluded
+    expect(result.total).toBe(2);
+    const ids = result.items.map((i) => i.marketId).sort();
+    expect(ids).toEqual(["m1", "m2"]);
+  });
+
+  it("excludes NULL-category markets only via excludedCategories", () => {
+    marketRepo.upsertMany(
+      db,
+      [
+        makeMarket({ marketId: "m1", category: "Finance" }),
+        makeMarket({ marketId: "m2", category: null }),
+        makeMarket({ marketId: "m3", category: "Politics" }),
+      ],
+      fetchRunId,
+    );
+
+    const result = marketRepo.listMarkets(db, {
+      source: "mock",
+      excludedCategories: ["Finance"],
+    });
+    // m1 excluded, m2 and m3 pass
+    expect(result.total).toBe(2);
+    const ids = result.items.map((i) => i.marketId).sort();
+    expect(ids).toEqual(["m2", "m3"]);
+  });
+
   it("filters by NO price range", () => {
     marketRepo.upsertMany(
       db,
@@ -540,14 +589,14 @@ describe("Settings repository", () => {
       ...settingsRepo.DEFAULT_SCREENER_SETTINGS,
       minLiquidity: null,
       maxSpread: null,
-      minHoursToExpiry: null,
-      maxHoursToExpiry: null,
+      expiryAfter: null,
+      expiryBefore: null,
     });
 
     expect(updated.minLiquidity).toBeNull();
     expect(updated.maxSpread).toBeNull();
-    expect(updated.minHoursToExpiry).toBeNull();
-    expect(updated.maxHoursToExpiry).toBeNull();
+    expect(updated.expiryAfter).toBeNull();
+    expect(updated.expiryBefore).toBeNull();
   });
 
   it("round-trips custom category lists", () => {

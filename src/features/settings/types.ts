@@ -7,6 +7,6 @@ export interface ScreenerSettingsFormValues {
   preferredYesMax: number;
   minLiquidity: number | null;
   maxSpread: number | null;
-  minHoursToExpiry: number | null;
-  maxHoursToExpiry: number | null;
+  expiryAfter: string | null;
+  expiryBefore: string | null;
 }

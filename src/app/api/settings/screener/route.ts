@@ -48,8 +48,8 @@ export async function PUT(request: Request) {
       preferredYesMax: Number(body.preferredYesMax ?? 0.2),
       minLiquidity: body.minLiquidity != null ? Number(body.minLiquidity) : null,
       maxSpread: body.maxSpread != null ? Number(body.maxSpread) : null,
-      minHoursToExpiry: body.minHoursToExpiry != null ? Number(body.minHoursToExpiry) : null,
-      maxHoursToExpiry: body.maxHoursToExpiry != null ? Number(body.maxHoursToExpiry) : null,
+      expiryAfter: typeof body.expiryAfter === "string" && body.expiryAfter ? body.expiryAfter : null,
+      expiryBefore: typeof body.expiryBefore === "string" && body.expiryBefore ? body.expiryBefore : null,
     };
 
     const updated = updateScreenerSettings(settings);
@@ -82,11 +82,24 @@ function validateSettingsInput(body: Record<string, unknown>): string[] {
     }
   }
 
-  for (const field of ["minLiquidity", "maxSpread", "minHoursToExpiry", "maxHoursToExpiry"]) {
+  for (const field of ["minLiquidity", "maxSpread"]) {
     if (body[field] !== undefined && body[field] !== null) {
       const val = Number(body[field]);
       if (Number.isNaN(val) || val < 0) {
         errors.push(`${field} must be a non-negative number`);
+      }
+    }
+  }
+
+  for (const field of ["expiryAfter", "expiryBefore"]) {
+    if (body[field] !== undefined && body[field] !== null) {
+      if (typeof body[field] !== "string") {
+        errors.push(`${field} must be an ISO 8601 date string`);
+      } else {
+        const d = new Date(body[field] as string);
+        if (Number.isNaN(d.getTime())) {
+          errors.push(`${field} must be a valid ISO 8601 date string`);
+        }
       }
     }
   }
