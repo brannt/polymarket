@@ -1,6 +1,6 @@
 import type { GammaEvent } from "./gamma-types";
 import type { ClobPriceResponse, ClobSpreadResponse, QuoteMap, SpreadMap } from "./clob-types";
-import type { MarketProvider, ProviderEventPage } from "../markets/application/ports";
+import type { MarketProvider, ProviderEventPage, FetchFilterOptions } from "../markets/application/ports";
 
 export interface PolymarketProviderConfig {
   gammaBaseUrl: string;
@@ -50,7 +50,7 @@ export function createPolymarketProvider(config: PolymarketProviderConfig): Mark
       };
     },
 
-    async listActiveEventsOffset(offset: number): Promise<ProviderEventPage> {
+    async listActiveEventsOffset(offset: number, filters?: FetchFilterOptions): Promise<ProviderEventPage> {
       const params: Record<string, string> = {
         active: "true",
         closed: "false",
@@ -58,7 +58,29 @@ export function createPolymarketProvider(config: PolymarketProviderConfig): Mark
         offset: String(offset),
       };
 
+      if (filters?.liquidityMin != null) {
+        params.liquidity_min = String(filters.liquidityMin);
+      }
+      if (filters?.endDateMin) {
+        params.end_date_min = filters.endDateMin;
+      }
+
       const url = buildGammaUrl(config.gammaBaseUrl, params);
+
+      // exclude_tag_id is an array param — append each value separately
+      if (filters?.excludeTagIds && filters.excludeTagIds.length > 0) {
+        const urlObj = new URL(url);
+        for (const tagId of filters.excludeTagIds) {
+          urlObj.searchParams.append("exclude_tag_id", String(tagId));
+        }
+        const events = await fetchJson<GammaEvent[]>(urlObj.toString());
+        return {
+          events,
+          hasMore: events.length >= pageSize,
+          nextOffset: events.length >= pageSize ? offset + pageSize : undefined,
+        };
+      }
+
       const events = await fetchJson<GammaEvent[]>(url);
 
       return {

@@ -7,19 +7,12 @@ import {
   formatExpiryDate,
   formatTimeToExpiry,
   formatDate,
+  computeTimeToExpiryHours,
 } from "@/shared/lib/formatters";
 import styles from "./detail.module.css";
 
 interface MarketStatsProps {
   market: MarketDetail;
-}
-
-function computeTimeToExpiryHours(expiryTime: string | null): number | null {
-  if (!expiryTime) return null;
-  const expiry = new Date(expiryTime).getTime();
-  if (Number.isNaN(expiry)) return null;
-  const hours = (expiry - Date.now()) / (1000 * 60 * 60);
-  return Math.max(0, Math.round(hours));
 }
 
 export function MarketStats({ market }: MarketStatsProps) {

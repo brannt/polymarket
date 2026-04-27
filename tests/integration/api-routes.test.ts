@@ -464,7 +464,7 @@ describe("API Route Integration Tests", () => {
     it("exports only filtered markets", async () => {
       seedFetchRunAndMarkets("live", [
         makeMarket({ marketId: "m1", title: "Ukraine ceasefire", category: "Politics" }),
-        makeMarket({ marketId: "m2", title: "Super Bowl", category: "Sports" }),
+        makeMarket({ marketId: "m2", title: "Super Bowl", category: "Sports", tags: ["Sports"], labels: ["Sports"] }),
       ]);
 
       const { GET } = await import("../../src/app/api/markets/export/route");

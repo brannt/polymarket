@@ -194,20 +194,37 @@ export function listMarkets(
   }
 
   if (filters.category) {
-    conditions.push("m.category = ?");
-    params.push(filters.category);
+    // Match against category column, tags_json, or labels_json using json_each
+    conditions.push(`(
+      LOWER(m.category) = LOWER(?)
+      OR EXISTS (SELECT 1 FROM json_each(m.tags_json) WHERE LOWER(value) = LOWER(?))
+      OR EXISTS (SELECT 1 FROM json_each(m.labels_json) WHERE LOWER(value) = LOWER(?))
+    )`);
+    params.push(filters.category, filters.category, filters.category);
   }
 
   if (filters.includedCategories && filters.includedCategories.length > 0) {
-    const placeholders = filters.includedCategories.map(() => "?").join(",");
-    conditions.push(`(m.category IS NOT NULL AND LOWER(m.category) IN (${placeholders}))`);
-    params.push(...filters.includedCategories.map((c) => c.toLowerCase()));
+    // Match if category, any tag, or any label matches the included list
+    const placeholders = filters.includedCategories.map(() => "LOWER(?)").join(",");
+    const lowered = filters.includedCategories.map((c) => c.toLowerCase());
+    conditions.push(`(
+      LOWER(m.category) IN (${placeholders})
+      OR EXISTS (SELECT 1 FROM json_each(m.tags_json) WHERE LOWER(value) IN (${placeholders}))
+      OR EXISTS (SELECT 1 FROM json_each(m.labels_json) WHERE LOWER(value) IN (${placeholders}))
+    )`);
+    params.push(...lowered, ...lowered, ...lowered);
   }
 
   if (filters.excludedCategories && filters.excludedCategories.length > 0) {
-    const placeholders = filters.excludedCategories.map(() => "?").join(",");
-    conditions.push(`(m.category IS NULL OR LOWER(m.category) NOT IN (${placeholders}))`);
-    params.push(...filters.excludedCategories.map((c) => c.toLowerCase()));
+    // Exclude markets where category, any tag, or any label matches the excluded list
+    const placeholders = filters.excludedCategories.map(() => "LOWER(?)").join(",");
+    const lowered = filters.excludedCategories.map((c) => c.toLowerCase());
+    conditions.push(`(
+      (m.category IS NULL OR LOWER(m.category) NOT IN (${placeholders}))
+      AND NOT EXISTS (SELECT 1 FROM json_each(m.tags_json) WHERE LOWER(value) IN (${placeholders}))
+      AND NOT EXISTS (SELECT 1 FROM json_each(m.labels_json) WHERE LOWER(value) IN (${placeholders}))
+    )`);
+    params.push(...lowered, ...lowered, ...lowered);
   }
 
   if (filters.minNoPrice != null) {
@@ -227,11 +244,11 @@ export function listMarkets(
     params.push(filters.maxYesPrice);
   }
   if (filters.minLiquidity != null) {
-    conditions.push("m.liquidity >= ?");
+    conditions.push("(m.liquidity IS NULL OR m.liquidity >= ?)");
     params.push(filters.minLiquidity);
   }
   if (filters.maxSpread != null) {
-    conditions.push("m.spread <= ?");
+    conditions.push("(m.spread IS NULL OR m.spread <= ?)");
     params.push(filters.maxSpread);
   }
 

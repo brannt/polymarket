@@ -24,6 +24,7 @@ export interface MarketListItem {
   source: MarketSource;
   title: string;
   category: string | null;
+  tags: string[];
   yesPrice: number | null;
   noPrice: number | null;
   spread: number | null;

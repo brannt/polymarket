@@ -491,7 +491,8 @@ Finish the PoC-level user controls and local reliability features that make the 
 
 Verification: settings persist across reloads, mock mode populates the dashboard without live API access, and Dockerized development starts with a writable SQLite database.
 
-### [ ] Step: E2E Testing & Validation
+### [x] Step: E2E Testing & Validation
+<!-- chat-id: 4939395a-c45d-4262-a57c-b53090d4b5de -->
 
 Spec refs: <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:366:595>
 
@@ -560,7 +561,8 @@ Thoroughly test the project and fix every issue until all tests pass and all fea
 
 ---
 
-### [ ] Step: README & Documentation
+### [x] Step: README & Documentation
+<!-- chat-id: dcb3554e-3791-47fd-b355-849916bb2141 -->
 
 Spec refs: <.zenflow/tasks/init-project-0b71/spec-core-foundation.md:111:235> <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:251:595>
 
@@ -632,7 +634,8 @@ See the root [AGENTS.md](AGENTS.md) for development guidelines.
 
 ---
 
-### [ ] Step: Final Handoff
+### [x] Step: Final Handoff
+<!-- chat-id: b381c0f3-7d3b-44a1-8380-9903140ebaad -->
 
 Spec refs: <.zenflow/tasks/init-project-0b71/spec-product-delivery.md:366:595>
 

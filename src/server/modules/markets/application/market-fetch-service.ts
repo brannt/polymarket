@@ -1,5 +1,5 @@
-import type { MarketProvider, FetchRunRepository, MarketUpsertRepository } from "./ports";
-import type { FetchRun, FetchWarning, MarketRecord, MarketSource } from "../domain/market";
+import type { MarketProvider, FetchRunRepository, MarketUpsertRepository, FetchFilterOptions } from "./ports";
+import type { FetchRun, FetchWarning, MarketRecord, MarketSource, ScreenerSettings } from "../domain/market";
 import type { QuoteMap, SpreadMap } from "../../polymarket/clob-types";
 import { flattenEventsToMarkets, type NormalizeContext } from "./normalize-market";
 
@@ -36,6 +36,100 @@ function collectNoTokenIds(markets: MarketRecord[]): Map<string, string> {
     }
   }
   return tokenMap;
+}
+
+/**
+ * Build API-level filter options from screener settings to reduce fetch volume.
+ * These filters are applied at the Gamma API level before data reaches our app.
+ */
+function buildFetchFilters(settings?: ScreenerSettings | null): FetchFilterOptions {
+  const filters: FetchFilterOptions = {};
+
+  if (settings?.minLiquidity != null) {
+    filters.liquidityMin = settings.minLiquidity;
+  }
+
+  if (settings?.minHoursToExpiry != null) {
+    const now = new Date();
+    const minExpiry = new Date(now.getTime() + settings.minHoursToExpiry * 60 * 60 * 1000);
+    filters.endDateMin = minExpiry.toISOString();
+  }
+
+  return filters;
+}
+
+/**
+ * Pre-screen markets after normalization but BEFORE CLOB enrichment.
+ * This dramatically reduces the number of CLOB API calls by filtering out
+ * markets that don't match basic screener criteria.
+ *
+ * Returns both the markets that pass screening (for enrichment) and the
+ * full set (for storage without enrichment).
+ */
+function preScreenMarkets(
+  markets: MarketRecord[],
+  settings?: ScreenerSettings | null,
+): { candidates: MarketRecord[]; excluded: MarketRecord[]; skippedCount: number } {
+  if (!settings) {
+    return { candidates: markets, excluded: [], skippedCount: 0 };
+  }
+
+  const included = settings.includedCategories.map((c) => c.toLowerCase());
+  const excluded = settings.excludedCategories.map((c) => c.toLowerCase());
+
+  const candidates: MarketRecord[] = [];
+  const skipped: MarketRecord[] = [];
+
+  for (const m of markets) {
+    const cat = m.category?.toLowerCase() ?? "";
+    const labelLower = m.labels.map((l) => l.toLowerCase());
+    const tagLower = m.tags.map((t) => t.toLowerCase());
+
+    // Check excluded categories first — hard reject
+    if (cat && excluded.includes(cat)) {
+      skipped.push(m);
+      continue;
+    }
+    // Also check labels and tags against excluded list
+    if (labelLower.some((l) => excluded.includes(l)) || tagLower.some((t) => excluded.includes(t))) {
+      skipped.push(m);
+      continue;
+    }
+
+    // If included categories are configured, check for match
+    if (included.length > 0) {
+      const matchesIncluded =
+        (cat && included.includes(cat)) ||
+        labelLower.some((l) => included.includes(l)) ||
+        tagLower.some((t) => included.includes(t));
+
+      if (!matchesIncluded) {
+        skipped.push(m);
+        continue;
+      }
+    }
+
+    // Price range pre-check — skip markets clearly outside the strategy range.
+    // Use a wider band than the screener defaults to avoid over-filtering
+    // (the dashboard screener will do precise filtering later).
+    const noPrice = m.noPrice;
+    const yesPrice = m.yesPrice;
+    if (noPrice != null && yesPrice != null) {
+      // Skip if NO price is clearly out of range (below 0.50 or above 0.99)
+      // This is intentionally wider than the 0.80-0.95 screener default
+      // to keep borderline markets for manual review
+      const noPriceInRange = noPrice >= 0.50 && noPrice <= 0.99;
+      const yesPriceInRange = yesPrice >= 0.01 && yesPrice <= 0.50;
+      if (!noPriceInRange && !yesPriceInRange) {
+        skipped.push(m);
+        continue;
+      }
+    }
+
+    candidates.push(m);
+  }
+
+  return { candidates, excluded: skipped, skippedCount: skipped.length };
 }
 
 async function enrichWithClobData(
@@ -115,6 +209,7 @@ async function enrichWithClobData(
 
 async function fetchAllEvents(
   provider: MarketProvider,
+  apiFilters?: FetchFilterOptions,
 ): Promise<{ events: import("../../polymarket/gamma-types").GammaEvent[]; warnings: FetchWarning[] }> {
   const warnings: FetchWarning[] = [];
   const allEvents: import("../../polymarket/gamma-types").GammaEvent[] = [];
@@ -125,7 +220,7 @@ async function fetchAllEvents(
   while (hasMore) {
     let page;
     try {
-      page = await provider.listActiveEventsOffset(offset);
+      page = await provider.listActiveEventsOffset(offset, apiFilters);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (allEvents.length > 0) {
@@ -158,30 +253,48 @@ async function fetchAllEvents(
 export async function executeFetch(
   deps: MarketFetchServiceDeps,
   source: MarketSource,
+  settings?: ScreenerSettings | null,
 ): Promise<FetchResult> {
   const run = deps.fetchRunRepo.createFetchRun(source);
   const warnings: FetchWarning[] = [];
 
   try {
-    const { events, warnings: fetchWarnings } = await fetchAllEvents(deps.provider);
+    // Phase 1: Fetch events with API-level filters
+    const apiFilters = buildFetchFilters(settings);
+    const { events, warnings: fetchWarnings } = await fetchAllEvents(deps.provider, apiFilters);
     warnings.push(...fetchWarnings);
 
+    // Phase 2: Normalize events into market records
     const ctx: NormalizeContext = {
       source,
       fetchRunId: run.id,
       fetchedAt: new Date().toISOString(),
     };
-    const markets = flattenEventsToMarkets(events, ctx);
+    const allMarkets = flattenEventsToMarkets(events, ctx);
 
-    const { enriched, warnings: enrichWarnings } = await enrichWithClobData(deps.provider, markets);
+    // Phase 3: Pre-screen to separate candidates from irrelevant markets
+    const { candidates, excluded, skippedCount } = preScreenMarkets(allMarkets, settings);
+
+    if (skippedCount > 0) {
+      warnings.push({
+        code: "PRE_SCREEN_FILTERED",
+        message: `Pre-screening filtered out ${skippedCount} of ${allMarkets.length} markets (category/price mismatch)`,
+        context: { totalMarkets: allMarkets.length, candidates: candidates.length, filtered: skippedCount },
+      });
+    }
+
+    // Phase 4: CLOB-enrich only the candidates
+    const { enriched, warnings: enrichWarnings } = await enrichWithClobData(deps.provider, candidates);
     warnings.push(...enrichWarnings);
 
-    deps.marketRepo.upsertMany(enriched, run.id);
+    // Phase 5: Store enriched candidates + excluded markets (without enrichment)
+    const allToStore = [...enriched, ...excluded];
+    deps.marketRepo.upsertMany(allToStore, run.id);
 
-    deps.fetchRunRepo.completeFetchRun(run.id, "success", enriched.length, warnings);
+    deps.fetchRunRepo.completeFetchRun(run.id, "success", allToStore.length, warnings);
 
     const completedRun = deps.fetchRunRepo.getFetchRunById(run.id)!;
-    return { fetchRun: completedRun, marketCount: enriched.length, warnings };
+    return { fetchRun: completedRun, marketCount: allToStore.length, warnings };
   } catch (err) {
     const errorText = err instanceof Error ? err.message : String(err);
     deps.fetchRunRepo.completeFetchRun(run.id, "failed", 0, warnings, errorText);

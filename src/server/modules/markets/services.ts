@@ -109,7 +109,8 @@ export function exportMarketsCsv(params: ScreenerRequestParams): string {
 
 export async function fetchMarkets(source: MarketSource): Promise<FetchResult> {
   const deps = getFetchDeps(source);
-  return executeFetch(deps, source);
+  const settings = getScreenerSettings();
+  return executeFetch(deps, source, settings);
 }
 
 export function getScreenerSettings(): ScreenerSettings {

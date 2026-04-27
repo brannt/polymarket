@@ -24,6 +24,7 @@ const sampleItem: MarketListItem = {
   source: "live",
   title: "Will X happen by 2025?",
   category: "Politics",
+  tags: ["Politics", "Elections"],
   yesPrice: 0.15,
   noPrice: 0.85,
   spread: 0.03,
@@ -58,7 +59,7 @@ describe("MarketTable", () => {
     expect(screen.getByText("Politics")).toBeInTheDocument();
     expect(screen.getByText("0.15")).toBeInTheDocument();
     expect(screen.getByText("0.85")).toBeInTheDocument();
-    expect(screen.getByText("0.030")).toBeInTheDocument();
+    expect(screen.getByText("3.0\u00A2")).toBeInTheDocument();
     expect(screen.getByText("$50K")).toBeInTheDocument();
   });
 

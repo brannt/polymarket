@@ -11,6 +11,7 @@ import {
   formatLiquidity,
   formatTimeToExpiry,
   formatRelativeTime,
+  formatExpiryDate,
 } from "@/shared/lib/formatters";
 import styles from "./dashboard.module.css";
 
@@ -180,8 +181,10 @@ export function MarketTable({ items: initialItems, total, source }: MarketTableP
                   </Link>
                 </td>
                 <td>
-                  {item.category && (
-                    <span className="pill">{item.category}</span>
+                  {(item.category || (item.tags && item.tags.length > 0)) && (
+                    <span className="pill">
+                      {item.category ?? item.tags?.[0] ?? ""}
+                    </span>
                   )}
                 </td>
                 <td className={styles.cellRight}>
@@ -196,7 +199,7 @@ export function MarketTable({ items: initialItems, total, source }: MarketTableP
                 <td className={styles.cellRight}>
                   {formatLiquidity(item.liquidity)}
                 </td>
-                <td>{item.expiryTime ? formatRelativeTime(item.expiryTime) : "\u2014"}</td>
+                <td>{item.expiryTime ? formatExpiryDate(item.expiryTime) : "\u2014"}</td>
                 <td>{formatTimeToExpiry(item.timeToExpiryHours)}</td>
                 <td>{formatRelativeTime(item.fetchedAt)}</td>
                 <td>

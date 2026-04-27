@@ -11,7 +11,7 @@ export function getDatabase(config?: DatabaseClientConfig): Database.Database {
   if (_db) return _db;
 
   const filename = config?.filename ?? process.env.DATABASE_URL ?? "./data/polymarket.db";
-  _db = new Database(filename, { readonly: config?.readonly });
+  _db = new Database(filename, { readonly: config?.readonly ?? false });
   _db.pragma("journal_mode = WAL");
   _db.pragma("foreign_keys = ON");
   return _db;

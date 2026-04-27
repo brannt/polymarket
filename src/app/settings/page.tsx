@@ -2,6 +2,8 @@ import { getScreenerSettings } from "@/server/modules/markets/services";
 import { SettingsForm } from "@/features/settings/components/settings-form";
 import type { ScreenerSettingsFormValues } from "@/features/settings/types";
 
+export const dynamic = "force-dynamic";
+
 export default function SettingsPage() {
   const settings = getScreenerSettings();
 

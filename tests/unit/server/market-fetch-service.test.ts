@@ -7,6 +7,7 @@ import * as marketRepoImpl from "../../../src/server/modules/markets/infrastruct
 import type { MarketProvider, ProviderEventPage, FetchRunRepository, MarketUpsertRepository } from "../../../src/server/modules/markets/application/ports";
 import type { GammaEvent } from "../../../src/server/modules/polymarket/gamma-types";
 import type { QuoteMap, SpreadMap } from "../../../src/server/modules/polymarket/clob-types";
+import type { ScreenerSettings } from "../../../src/server/modules/markets/domain/market";
 
 function makeTestEvent(id: string, marketId: string, overrides?: Partial<GammaEvent>): GammaEvent {
   return {
@@ -288,5 +289,109 @@ describe("MarketFetchService", () => {
 
     expect(result.fetchRun.status).toBe("success");
     expect(result.marketCount).toBe(0);
+  });
+
+  describe("pre-screening with settings", () => {
+    const defaultSettings: ScreenerSettings = {
+      includedCategories: ["Politics", "Geopolitics"],
+      excludedCategories: ["Sports", "Crypto"],
+      preferredNoMin: 0.8,
+      preferredNoMax: 0.95,
+      preferredYesMin: 0.05,
+      preferredYesMax: 0.2,
+      minLiquidity: 10000,
+      maxSpread: 0.1,
+      minHoursToExpiry: 24,
+      maxHoursToExpiry: null,
+    };
+
+    it("filters out markets in excluded categories before CLOB enrichment", async () => {
+      const politicsEvent = makeTestEvent("e1", "m1", { category: "Politics" });
+      const sportsEvent = makeTestEvent("e2", "m2", { category: "Sports" });
+      const cryptoEvent = makeTestEvent("e3", "m3", { category: "Crypto" });
+      const provider = createStubProvider([politicsEvent, sportsEvent, cryptoEvent]);
+      const deps = makeDeps(db, provider);
+
+      const result = await executeFetch(deps, "mock", defaultSettings);
+
+      expect(result.fetchRun.status).toBe("success");
+      // All 3 stored, but only politics candidate was enriched
+      expect(result.marketCount).toBe(3);
+      expect(result.warnings.some((w) => w.code === "PRE_SCREEN_FILTERED")).toBe(true);
+
+      const filtered = result.warnings.find((w) => w.code === "PRE_SCREEN_FILTERED");
+      expect(filtered!.context!.candidates).toBe(1);
+      expect(filtered!.context!.filtered).toBe(2);
+    });
+
+    it("only CLOB-enriches candidate markets, not excluded ones", async () => {
+      const politicsEvent = makeTestEvent("e1", "m1", { category: "Politics" });
+      const sportsEvent = makeTestEvent("e2", "m2", { category: "Sports" });
+
+      // Only provide CLOB data for the politics market
+      const quotes: QuoteMap = { tok_m1_no: { buy: 0.89, sell: 0.91 } };
+      const spreads: SpreadMap = { tok_m1_no: 0.02 };
+      const provider = createStubProvider([politicsEvent, sportsEvent], quotes, spreads);
+      const deps = makeDeps(db, provider);
+
+      const result = await executeFetch(deps, "mock", defaultSettings);
+
+      // Politics market should be enriched
+      const m1 = marketRepoImpl.getMarketById(db, "mock", "m1");
+      expect(m1!.bestBid).toBe(0.89);
+      expect(m1!.spread).toBe(0.02);
+
+      // Sports market should be stored but NOT enriched (no CLOB_ENRICH_MISS for it)
+      const m2 = marketRepoImpl.getMarketById(db, "mock", "m2");
+      expect(m2).not.toBeNull();
+      expect(m2!.bestBid).toBeNull();
+
+      // Should NOT have CLOB_ENRICH_MISS for the sports market since we never tried
+      const misses = result.warnings.filter((w) => w.code === "CLOB_ENRICH_MISS");
+      expect(misses.every((w) => w.context?.marketId !== "m2")).toBe(true);
+    });
+
+    it("filters out markets with prices clearly outside strategy range", async () => {
+      // YES=0.90, NO=0.10 — this is the opposite of what we want
+      const wrongPriceEvent = makeTestEvent("e1", "m1", {
+        category: "Politics",
+        markets: [{
+          id: "m1",
+          question: "Wrong price range",
+          endDate: "2026-12-31T23:59:59Z",
+          outcomes: '["Yes","No"]',
+          outcomePrices: '["0.90","0.10"]',
+          clobTokenIds: '["tok_m1_yes","tok_m1_no"]',
+          liquidityNum: 50000,
+          volumeNum: 100000,
+          active: true,
+          closed: false,
+        }],
+      });
+      // YES=0.10, NO=0.90 — good for our strategy
+      const goodPriceEvent = makeTestEvent("e2", "m2", { category: "Politics" });
+      const provider = createStubProvider([wrongPriceEvent, goodPriceEvent]);
+      const deps = makeDeps(db, provider);
+
+      const result = await executeFetch(deps, "mock", defaultSettings);
+
+      expect(result.marketCount).toBe(2);
+      const filtered = result.warnings.find((w) => w.code === "PRE_SCREEN_FILTERED");
+      expect(filtered!.context!.candidates).toBe(1);
+    });
+
+    it("skips pre-screening when no settings provided", async () => {
+      const events = [
+        makeTestEvent("e1", "m1", { category: "Sports" }),
+        makeTestEvent("e2", "m2", { category: "Politics" }),
+      ];
+      const provider = createStubProvider(events);
+      const deps = makeDeps(db, provider);
+
+      const result = await executeFetch(deps, "mock");
+
+      // No pre-screening — all markets treated as candidates
+      expect(result.warnings.some((w) => w.code === "PRE_SCREEN_FILTERED")).toBe(false);
+    });
   });
 });

@@ -25,9 +25,9 @@ describe("formatPrice", () => {
 });
 
 describe("formatSpread", () => {
-  it("formats to three decimals", () => {
-    expect(formatSpread(0.03)).toBe("0.030");
-    expect(formatSpread(0.1)).toBe("0.100");
+  it("formats as cents with \u00A2 suffix", () => {
+    expect(formatSpread(0.03)).toBe("3.0\u00A2");
+    expect(formatSpread(0.1)).toBe("10.0\u00A2");
   });
 
   it("returns dash for null", () => {

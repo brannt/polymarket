@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import type Database from "better-sqlite3";
 import { createDatabase } from "./client";
 
-const MIGRATIONS_DIR = resolve(import.meta.dirname ?? __dirname, "migrations");
+const MIGRATIONS_DIR = resolve(process.cwd(), "src/server/db/migrations");
 
 function ensureMigrationsTable(db: Database.Database): void {
   db.exec(`

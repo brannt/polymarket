@@ -20,9 +20,19 @@ export interface ProviderEventPage {
   nextOffset?: number;
 }
 
+/** API-level filters passed to the Gamma events endpoint to reduce fetch volume. */
+export interface FetchFilterOptions {
+  /** Minimum event liquidity (Gamma `liquidity_min` param). */
+  liquidityMin?: number | null;
+  /** Earliest end date to include (Gamma `end_date_min` param, ISO 8601). */
+  endDateMin?: string | null;
+  /** Tag IDs to exclude (Gamma `exclude_tag_id` param). */
+  excludeTagIds?: number[];
+}
+
 export interface MarketProvider {
   listActiveEvents(cursor?: string): Promise<ProviderEventPage>;
-  listActiveEventsOffset(offset: number): Promise<ProviderEventPage>;
+  listActiveEventsOffset(offset: number, filters?: FetchFilterOptions): Promise<ProviderEventPage>;
   getBatchNoTokenQuotes(tokenIds: string[]): Promise<QuoteMap>;
   getBatchSpreads(tokenIds: string[]): Promise<SpreadMap>;
 }

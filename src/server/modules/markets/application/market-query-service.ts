@@ -11,6 +11,7 @@ import type {
   SettingsRepository,
 } from "./ports";
 import { buildMarketListFilters, type ScreenerRequestParams } from "./screener-service";
+import { computeTimeToExpiryHours } from "@/shared/lib/formatters";
 
 // --- DTOs ---
 
@@ -19,6 +20,7 @@ export interface MarketListItemDto {
   source: MarketSource;
   title: string;
   category: string | null;
+  tags: string[];
   yesPrice: number | null;
   noPrice: number | null;
   spread: number | null;
@@ -85,20 +87,13 @@ export interface MarketQueryDeps {
 
 // --- Helpers ---
 
-function computeTimeToExpiryHours(expiryTime: string | null): number | null {
-  if (!expiryTime) return null;
-  const expiry = new Date(expiryTime).getTime();
-  if (Number.isNaN(expiry)) return null;
-  const hours = (expiry - Date.now()) / (1000 * 60 * 60);
-  return Math.max(0, Math.round(hours));
-}
-
 function toListItemDto(m: MarketWithReview): MarketListItemDto {
   return {
     marketId: m.marketId,
     source: m.source,
     title: m.title,
     category: m.category ?? null,
+    tags: m.tags ?? [],
     yesPrice: m.yesPrice ?? null,
     noPrice: m.noPrice ?? null,
     spread: m.spread ?? null,

@@ -1,3 +1,15 @@
+/**
+ * Parse date strings safely. Date-only strings like "2025-12-31" are parsed
+ * as UTC midnight by `new Date()`, which can display as the wrong date in
+ * local timezones. We treat them as noon UTC to avoid off-by-one day errors.
+ */
+function parseDate(iso: string): Date {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    return new Date(iso + "T12:00:00Z");
+  }
+  return new Date(iso);
+}
+
 export function formatCurrency(value: number | null | undefined) {
   if (value == null) return "n/a";
   return new Intl.NumberFormat("en-US", {
@@ -14,7 +26,8 @@ export function formatPrice(value: number | null | undefined): string {
 
 export function formatSpread(value: number | null | undefined): string {
   if (value == null) return "\u2014";
-  return value.toFixed(3);
+  const cents = value * 100;
+  return `${cents.toFixed(1)}\u00A2`;
 }
 
 export function formatLiquidity(value: number | null | undefined): string {
@@ -41,7 +54,7 @@ export function formatTimeToExpiry(hours: number | null | undefined): string {
 
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) return "\u2014";
-  const d = new Date(iso);
+  const d = parseDate(iso);
   if (isNaN(d.getTime())) return "\u2014";
   return d.toLocaleDateString("en-US", {
     month: "short",
@@ -53,7 +66,7 @@ export function formatDate(iso: string | null | undefined): string {
 
 export function formatRelativeTime(iso: string | null | undefined): string {
   if (!iso) return "\u2014";
-  const d = new Date(iso);
+  const d = parseDate(iso);
   if (isNaN(d.getTime())) return "\u2014";
   const diffMs = Date.now() - d.getTime();
   const mins = Math.floor(diffMs / 60_000);
@@ -68,11 +81,19 @@ export function formatRelativeTime(iso: string | null | undefined): string {
 
 export function formatExpiryDate(iso: string | null | undefined): string {
   if (!iso) return "\u2014";
-  const d = new Date(iso);
+  const d = parseDate(iso);
   if (isNaN(d.getTime())) return "\u2014";
   return d.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
   });
+}
+
+export function computeTimeToExpiryHours(expiryTime: string | null): number | null {
+  if (!expiryTime) return null;
+  const expiry = parseDate(expiryTime).getTime();
+  if (Number.isNaN(expiry)) return null;
+  const hours = (expiry - Date.now()) / (1000 * 60 * 60);
+  return Math.max(0, Math.round(hours));
 }

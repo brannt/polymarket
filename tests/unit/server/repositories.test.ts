@@ -207,7 +207,7 @@ describe("Market repository", () => {
       db,
       [
         makeMarket({ marketId: "m1", category: "Politics" }),
-        makeMarket({ marketId: "m2", category: "Sports" }),
+        makeMarket({ marketId: "m2", category: "Sports", tags: ["Sports"], labels: ["Sports"] }),
       ],
       fetchRunId,
     );

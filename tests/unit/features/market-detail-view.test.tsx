@@ -67,7 +67,7 @@ describe("MarketDetailView", () => {
     // Prices appear in both stats grid and outcomes table, so use getAllByText
     expect(screen.getAllByText("0.12").length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("0.88").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("0.020")).toBeInTheDocument(); // Spread
+    expect(screen.getByText("2.0\u00A2")).toBeInTheDocument(); // Spread
     expect(screen.getByText("$150K")).toBeInTheDocument(); // Liquidity
     expect(screen.getByText("$500K")).toBeInTheDocument(); // Volume
   });

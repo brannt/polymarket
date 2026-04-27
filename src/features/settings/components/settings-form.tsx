@@ -174,7 +174,7 @@ export function SettingsForm({ initial }: SettingsFormProps) {
             />
           </div>
           <div className={styles.field}>
-            <label>Max spread</label>
+            <label>Max spread ($)</label>
             <input
               type="number"
               step="0.01"
