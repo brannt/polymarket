@@ -27,6 +27,12 @@ export function GET(request: Request) {
       limit: parseNumber(sp.get("limit")),
       offset: parseNumber(sp.get("offset")),
       applyDefaults: parseBoolean(sp.get("applyDefaults")) ?? true,
+      minScore: parseNumber(sp.get("minScore")),
+      minGrade: sp.get("minGrade") || null,
+      includeMarketTypes: sp.get("includeMarketTypes")?.split(",").filter(Boolean) ?? null,
+      excludeMarketTypes: sp.get("excludeMarketTypes")?.split(",").filter(Boolean) ?? null,
+      coreStrategyOnly: parseBoolean(sp.get("coreStrategyOnly")) ?? false,
+      shortTermOnly: parseBoolean(sp.get("shortTermOnly")) ?? false,
     };
 
     const result = queryMarketList(params);

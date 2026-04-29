@@ -543,6 +543,60 @@ describe("Review repository", () => {
     });
     expect(result.total).toBe(0);
   });
+
+  it("bulk-hides all markets in an event by event_id", () => {
+    // Insert two more markets sharing event_id "e1" and one in a different event
+    const run = fetchRunRepo.getLatestSuccessfulFetchRunId(db, "mock")!;
+    marketRepo.upsertMany(
+      db,
+      [
+        makeMarket({ marketId: "m2", eventId: "e1", title: "Bucket 2" }),
+        makeMarket({ marketId: "m3", eventId: "e1", title: "Bucket 3" }),
+        makeMarket({ marketId: "m99", eventId: "e9", title: "Other event" }),
+      ],
+      run,
+    );
+
+    // Pre-populate one with notes to ensure bulk hide preserves them
+    reviewRepo.upsertReview(db, {
+      source: "mock",
+      marketId: "m1",
+      notes: "Important",
+      manualStatus: "candidate",
+    });
+
+    const result = reviewRepo.setHiddenByEventId(db, "mock", "e1", true);
+    expect(result.affectedMarketIds.sort()).toEqual(["m1", "m2", "m3"]);
+
+    expect(reviewRepo.getReview(db, "mock", "m1").hidden).toBe(true);
+    expect(reviewRepo.getReview(db, "mock", "m2").hidden).toBe(true);
+    expect(reviewRepo.getReview(db, "mock", "m3").hidden).toBe(true);
+    // Notes preserved on existing review
+    expect(reviewRepo.getReview(db, "mock", "m1").notes).toBe("Important");
+    expect(reviewRepo.getReview(db, "mock", "m1").manualStatus).toBe("candidate");
+    // Markets in other events untouched
+    expect(reviewRepo.getReview(db, "mock", "m99").hidden).toBe(false);
+  });
+
+  it("bulk-unhides all markets in an event by event_id", () => {
+    const run = fetchRunRepo.getLatestSuccessfulFetchRunId(db, "mock")!;
+    marketRepo.upsertMany(
+      db,
+      [makeMarket({ marketId: "m2", eventId: "e1", title: "Bucket 2" })],
+      run,
+    );
+    reviewRepo.setHiddenByEventId(db, "mock", "e1", true);
+    expect(reviewRepo.getReview(db, "mock", "m1").hidden).toBe(true);
+
+    reviewRepo.setHiddenByEventId(db, "mock", "e1", false);
+    expect(reviewRepo.getReview(db, "mock", "m1").hidden).toBe(false);
+    expect(reviewRepo.getReview(db, "mock", "m2").hidden).toBe(false);
+  });
+
+  it("returns empty result when no markets match event_id", () => {
+    const result = reviewRepo.setHiddenByEventId(db, "mock", "nonexistent", true);
+    expect(result.affectedMarketIds).toEqual([]);
+  });
 });
 
 describe("Settings repository", () => {

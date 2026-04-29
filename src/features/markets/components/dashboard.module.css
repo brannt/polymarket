@@ -287,6 +287,31 @@
   color: #b91c1c;
 }
 
+.dismissCell {
+  white-space: nowrap;
+}
+
+.hideEventBtn {
+  background: none;
+  border: 1px dashed rgba(16, 35, 49, 0.25);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.05rem 0.3rem;
+  margin-left: 0.25rem;
+  line-height: 1;
+  color: var(--muted);
+  font-family: inherit;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.hideEventBtn:hover {
+  color: #b91c1c;
+  border-color: #b91c1c;
+  border-style: solid;
+}
+
 .statusBadge {
   display: inline-block;
   padding: 0.1rem 0.5rem;
@@ -396,4 +421,139 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* --- Scoring columns --- */
+
+.scoreBadge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  cursor: help;
+  outline: none;
+}
+
+.scoreBadge:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.scorePopover {
+  position: fixed;
+  z-index: 1000;
+  width: 260px;
+  padding: 0.75rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px rgba(16, 35, 49, 0.18);
+  font-size: 0.8rem;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+}
+
+.scorePopoverTitle {
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
+.scoreRow {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.15rem 0;
+  border-bottom: 1px solid rgba(16, 35, 49, 0.06);
+}
+
+.scoreRowPenalty {
+  color: var(--danger);
+}
+
+.scoreRowTotal {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.25rem 0 0;
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--border);
+  font-weight: 700;
+}
+
+.scoreNotes {
+  margin-top: 0.5rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--border);
+}
+
+.scoreNote {
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.4;
+  padding: 0.1rem 0;
+}
+
+/* --- Grade colors (applied to .scoreBadge) --- */
+
+.gradeA {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.gradeB {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.gradeC {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.gradeD {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.gradeF {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+/* --- Type badge --- */
+
+.typeBadge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: rgba(16, 35, 49, 0.06);
+  color: var(--muted);
+}
+
+/* --- Status emoji --- */
+
+.statusCell {
+  text-align: center;
+}
+
+.statusEmoji {
+  display: inline-block;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: help;
+}
+
+.statusUnreviewed.statusEmoji {
+  color: rgba(16, 35, 49, 0.3);
+  font-size: 1.2rem;
+  font-weight: 700;
 }

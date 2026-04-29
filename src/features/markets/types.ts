@@ -15,12 +15,26 @@ export type SortField =
   | "liquidity"
   | "spread"
   | "expiryTime"
-  | "fetchedAt";
+  | "fetchedAt"
+  | "score";
 
 export type SortDir = "asc" | "desc";
 
+export type ScoreGrade = "A" | "B" | "C" | "D" | "F";
+
+export type MarketTypeLabel =
+  | "geopolitics_tail"
+  | "diplomacy"
+  | "election"
+  | "finance"
+  | "sports"
+  | "weather"
+  | "transit_data"
+  | "other";
+
 export interface MarketListItem {
   marketId: string;
+  eventId: string | null;
   source: MarketSource;
   title: string;
   category: string | null;
@@ -36,6 +50,17 @@ export interface MarketListItem {
   manualStatus: ManualStatus;
   hidden: boolean;
   url: string | null;
+  scoreTotal: number;
+  scoreGrade: ScoreGrade;
+  scorePrice: number;
+  scoreSpread: number;
+  scoreExpiry: number;
+  scoreLiquidity: number;
+  scoreMarketType: number;
+  scoreCorrelationPenalty: number;
+  inferredType: MarketTypeLabel;
+  clusters: string[];
+  scoreNotes: string[];
 }
 
 export interface FetchRunInfo {
@@ -76,12 +101,34 @@ export const MANUAL_STATUS_LABELS: Record<ManualStatus, string> = {
   traded_manually: "Traded",
 };
 
+export const MANUAL_STATUS_EMOJI: Record<ManualStatus, string> = {
+  unreviewed: "·",
+  reviewing: "👀",
+  candidate: "🎯",
+  maybe: "🤔",
+  avoid: "🚫",
+  traded_manually: "💰",
+};
+
 export const SORT_FIELDS: Array<{ value: SortField; label: string }> = [
+  { value: "score", label: "Score" },
   { value: "noPrice", label: "NO Price" },
   { value: "yesPrice", label: "YES Price" },
   { value: "spread", label: "Spread" },
   { value: "liquidity", label: "Liquidity" },
   { value: "expiryTime", label: "Expiry" },
-  { value: "fetchedAt", label: "Fetched" },
   { value: "title", label: "Title" },
 ];
+
+export const MARKET_TYPE_DISPLAY: Record<MarketTypeLabel, string> = {
+  geopolitics_tail: "Geopolitics",
+  diplomacy: "Diplomacy",
+  election: "Election",
+  finance: "Finance",
+  sports: "Sports",
+  weather: "Weather",
+  transit_data: "Transit/Data",
+  other: "Other",
+};
+
+export const GRADE_OPTIONS: ScoreGrade[] = ["A", "B", "C", "D", "F"];

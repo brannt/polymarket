@@ -1,5 +1,6 @@
 import type { ScreenerSettings, MarketSource } from "../domain/market";
 import type { MarketListFilters } from "../infrastructure/sqlite-market-repository";
+import { CORE_STRATEGY_PRESET, SHORT_TERM_PRESET } from "../domain/scoring-config";
 
 export interface ScreenerRequestParams {
   source: MarketSource;
@@ -21,6 +22,13 @@ export interface ScreenerRequestParams {
   limit?: number | null;
   offset?: number | null;
   applyDefaults?: boolean;
+  // Scoring filters
+  minScore?: number | null;
+  minGrade?: string | null;
+  includeMarketTypes?: string[] | null;
+  excludeMarketTypes?: string[] | null;
+  coreStrategyOnly?: boolean;
+  shortTermOnly?: boolean;
 }
 
 const API_SORT_TO_REPO: Record<string, string> = {
@@ -36,6 +44,10 @@ const API_SORT_TO_REPO: Record<string, string> = {
 export interface BuildFiltersResult {
   filters: MarketListFilters;
   appliedSettings: Partial<ScreenerSettings>;
+}
+
+function hoursFromNowToIsoDate(hours: number): string {
+  return new Date(Date.now() + hours * 3600_000).toISOString().slice(0, 10);
 }
 
 export function buildMarketListFilters(
@@ -124,6 +136,20 @@ export function buildMarketListFilters(
     filters.expiryBefore = settings.expiryBefore;
   }
 
+  // Core strategy preset: override DB-level price, spread, and expiry filters
+  if (params.coreStrategyOnly) {
+    filters.minNoPrice = CORE_STRATEGY_PRESET.noMin;
+    filters.maxNoPrice = CORE_STRATEGY_PRESET.noMax;
+    filters.maxSpread = CORE_STRATEGY_PRESET.maxSpread;
+    filters.expiryBefore = hoursFromNowToIsoDate(CORE_STRATEGY_PRESET.maxHoursToExpiry);
+    // excludeMarketTypes handled post-scoring in the query service
+  }
+
+  // Short-term preset
+  if (params.shortTermOnly) {
+    filters.expiryBefore = hoursFromNowToIsoDate(SHORT_TERM_PRESET.maxHoursToExpiry);
+  }
+
   // Shortlist / hidden
   if (params.shortlistedOnly) {
     filters.shortlistedOnly = true;
@@ -132,8 +158,8 @@ export function buildMarketListFilters(
     filters.excludeHidden = true;
   }
 
-  // Sorting
-  if (params.sortBy) {
+  // Sorting — "score" is handled in the query service, not in SQL
+  if (params.sortBy && params.sortBy !== "score") {
     filters.sortBy = API_SORT_TO_REPO[params.sortBy] ?? undefined;
   }
   if (params.sortDir) {

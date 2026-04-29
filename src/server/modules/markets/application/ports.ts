@@ -95,8 +95,17 @@ export interface MarketReadRepository {
   getMarketById(source: MarketSource, marketId: string): MarketWithReview | null;
 }
 
+export interface BulkEventHideResult {
+  affectedMarketIds: string[];
+}
+
 export interface ReviewRepository {
   upsertReview(patch: ReviewPatch): MarketReview;
+  setHiddenByEventId(
+    source: MarketSource,
+    eventId: string,
+    hidden: boolean,
+  ): BulkEventHideResult;
 }
 
 export interface SettingsRepository {

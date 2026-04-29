@@ -3,8 +3,20 @@
 import { useCallback, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { SortField } from "../types";
-import { SORT_FIELDS } from "../types";
+import { SORT_FIELDS, GRADE_OPTIONS, MARKET_TYPE_DISPLAY } from "../types";
+import type { MarketTypeLabel } from "../types";
 import styles from "./dashboard.module.css";
+
+const ALL_MARKET_TYPES: MarketTypeLabel[] = [
+  "geopolitics_tail",
+  "diplomacy",
+  "election",
+  "finance",
+  "sports",
+  "weather",
+  "transit_data",
+  "other",
+];
 
 export function FilterPanel() {
   const router = useRouter();
@@ -44,6 +56,18 @@ export function FilterPanel() {
     router.push("/");
   }
 
+  function handleCoreStrategy() {
+    update({
+      coreStrategyOnly: get("coreStrategyOnly") === "true" ? null : "true",
+    });
+  }
+
+  function handleShortTerm() {
+    update({
+      shortTermOnly: get("shortTermOnly") === "true" ? null : "true",
+    });
+  }
+
   const hasFilters =
     get("q") ||
     get("category") ||
@@ -56,7 +80,13 @@ export function FilterPanel() {
     get("expiryAfter") ||
     get("expiryBefore") ||
     get("shortlistedOnly") ||
-    get("includeHidden");
+    get("includeHidden") ||
+    get("minScore") ||
+    get("minGrade") ||
+    get("includeMarketTypes") ||
+    get("excludeMarketTypes") ||
+    get("coreStrategyOnly") ||
+    get("shortTermOnly");
 
   return (
     <>
@@ -64,7 +94,7 @@ export function FilterPanel() {
         <input
           type="search"
           className={styles.searchInput}
-          placeholder="Search markets\u2026"
+          placeholder="Search markets…"
           defaultValue={get("q")}
           onChange={(e) => handleSearchChange(e.target.value)}
         />
@@ -91,7 +121,21 @@ export function FilterPanel() {
           }
           title="Toggle sort direction"
         >
-          {get("sortDir") === "asc" ? "\u2191 Asc" : "\u2193 Desc"}
+          {get("sortDir") === "asc" ? "↑ Asc" : "↓ Desc"}
+        </button>
+        <button
+          className={`btn btn-sm ${get("coreStrategyOnly") === "true" ? "" : "btn-secondary"}`}
+          onClick={handleCoreStrategy}
+          title="NO 0.88-0.95, spread<=0.01, expiry<=10d, exclude election/finance/sports/weather"
+        >
+          Core strategy
+        </button>
+        <button
+          className={`btn btn-sm ${get("shortTermOnly") === "true" ? "" : "btn-secondary"}`}
+          onClick={handleShortTerm}
+          title="Expiry within 7 days"
+        >
+          Short-term
         </button>
         <label className={styles.checkRow}>
           <input
@@ -135,6 +179,54 @@ export function FilterPanel() {
 
       {expanded && (
         <div className={styles.filterPanel}>
+          <div className={styles.filterGroup}>
+            <label>Min score</label>
+            <input
+              type="number"
+              step="5"
+              min="0"
+              max="100"
+              placeholder="e.g. 50"
+              defaultValue={get("minScore")}
+              onBlur={(e) =>
+                update({ minScore: e.target.value || null })
+              }
+            />
+          </div>
+          <div className={styles.filterGroup}>
+            <label>Min grade</label>
+            <select
+              value={get("minGrade") || ""}
+              onChange={(e) =>
+                update({ minGrade: e.target.value || null })
+              }
+            >
+              <option value="">Any</option>
+              {GRADE_OPTIONS.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className={styles.filterGroup}>
+            <label>Exclude types</label>
+            <select
+              value={get("excludeMarketTypes") || ""}
+              onChange={(e) =>
+                update({
+                  excludeMarketTypes: e.target.value || null,
+                })
+              }
+            >
+              <option value="">None</option>
+              {ALL_MARKET_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {MARKET_TYPE_DISPLAY[t]}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className={styles.filterGroup}>
             <label>Category</label>
             <input

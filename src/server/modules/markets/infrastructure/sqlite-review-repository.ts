@@ -6,6 +6,7 @@ import type {
   ReviewPatch,
 } from "../domain/market";
 import { MANUAL_STATUS_VALUES } from "../domain/market";
+import type { BulkEventHideResult } from "../application/ports";
 
 interface ReviewRow {
   source: string;
@@ -111,4 +112,46 @@ export function upsertReview(
   }
 
   return getReview(db, patch.source, patch.marketId);
+}
+
+/**
+ * Bulk-set the `hidden` flag for every market that belongs to a given event.
+ * Creates review rows for any markets that don't already have one, and updates
+ * `hidden` (preserving notes/tags/status) on rows that do.
+ */
+export function setHiddenByEventId(
+  db: Database.Database,
+  source: MarketSource,
+  eventId: string,
+  hidden: boolean,
+): BulkEventHideResult {
+  const now = new Date().toISOString();
+  const hiddenInt = hidden ? 1 : 0;
+
+  const tx = db.transaction(() => {
+    const rows = db
+      .prepare(
+        "SELECT market_id FROM markets WHERE source = ? AND event_id = ?",
+      )
+      .all(source, eventId) as Array<{ market_id: string }>;
+
+    const stmt = db.prepare(
+      `INSERT INTO market_reviews (
+         source, market_id, shortlisted, hidden, manual_status,
+         notes, user_tags_json, updated_at
+       ) VALUES (?, ?, 0, ?, 'unreviewed', '', '[]', ?)
+       ON CONFLICT(source, market_id) DO UPDATE SET
+         hidden = excluded.hidden,
+         updated_at = excluded.updated_at`,
+    );
+
+    for (const r of rows) {
+      stmt.run(source, r.market_id, hiddenInt, now);
+    }
+
+    return rows.map((r) => r.market_id);
+  });
+
+  const affectedMarketIds = tx();
+  return { affectedMarketIds };
 }

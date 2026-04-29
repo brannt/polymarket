@@ -26,6 +26,9 @@ export default async function DashboardPage({
   const source: MarketSource =
     sp.source === "mock" ? "mock" : "live";
 
+  const includeMarketTypesRaw = typeof sp.includeMarketTypes === "string" ? sp.includeMarketTypes : null;
+  const excludeMarketTypesRaw = typeof sp.excludeMarketTypes === "string" ? sp.excludeMarketTypes : null;
+
   const params: ScreenerRequestParams = {
     source,
     q: typeof sp.q === "string" ? sp.q : null,
@@ -48,6 +51,12 @@ export default async function DashboardPage({
     limit: parseNum(sp.limit) ?? 50,
     offset: parseNum(sp.offset),
     applyDefaults: parseBool(sp.applyDefaults) ?? true,
+    minScore: parseNum(sp.minScore),
+    minGrade: typeof sp.minGrade === "string" ? sp.minGrade : null,
+    includeMarketTypes: includeMarketTypesRaw?.split(",").filter(Boolean) ?? null,
+    excludeMarketTypes: excludeMarketTypesRaw?.split(",").filter(Boolean) ?? null,
+    coreStrategyOnly: parseBool(sp.coreStrategyOnly) ?? false,
+    shortTermOnly: parseBool(sp.shortTermOnly) ?? false,
   };
 
   let lastFetchRun: FetchRunInfo | null = null;

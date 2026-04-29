@@ -21,6 +21,7 @@ vi.mock("next/link", () => ({
 
 const sampleItem: MarketListItem = {
   marketId: "market-1",
+  eventId: "event-1",
   source: "live",
   title: "Will X happen by 2025?",
   category: "Politics",
@@ -36,6 +37,17 @@ const sampleItem: MarketListItem = {
   manualStatus: "unreviewed",
   hidden: false,
   url: "https://polymarket.com/event/test",
+  scoreTotal: 42,
+  scoreGrade: "D",
+  scorePrice: 6,
+  scoreSpread: 4,
+  scoreExpiry: 0,
+  scoreLiquidity: 12,
+  scoreMarketType: 5,
+  scoreCorrelationPenalty: 0,
+  inferredType: "other",
+  clusters: [],
+  scoreNotes: ["NO price low (0.80–0.85), higher risk"],
 };
 
 describe("MarketTable", () => {
@@ -81,11 +93,12 @@ describe("MarketTable", () => {
     expect(starBtn.textContent).toBe("\u2605");
   });
 
-  it("renders status badge", () => {
+  it("renders status emoji with title for full label", () => {
     render(
       <MarketTable items={[sampleItem]} total={1} source="live" />,
     );
-    expect(screen.getByText("Unreviewed")).toBeInTheDocument();
+    // Status cell shows a single emoji/glyph with the full label as a title attribute
+    expect(screen.getByTitle("Unreviewed")).toBeInTheDocument();
   });
 
   it("renders Polymarket link", () => {

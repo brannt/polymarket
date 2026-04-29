@@ -12,9 +12,12 @@ import {
 } from "./application/market-query-service";
 import {
   updateReview as updateReviewSvc,
+  setEventHidden as setEventHiddenSvc,
   type UserReviewDeps,
   type ReviewUpdateInput,
   type ReviewUpdateResult,
+  type SetEventHiddenInput,
+  type SetEventHiddenResult,
 } from "./application/user-review-service";
 import { exportMarketsCsv as exportMarketsCsvSvc } from "./application/csv-export-service";
 import {
@@ -51,6 +54,8 @@ function getReviewDeps(): UserReviewDeps {
   return {
     reviews: {
       upsertReview: (patch) => sqliteReviewRepo.upsertReview(db, patch),
+      setHiddenByEventId: (source, eventId, hidden) =>
+        sqliteReviewRepo.setHiddenByEventId(db, source, eventId, hidden),
     },
   };
 }
@@ -101,6 +106,10 @@ export function getMarketDetail(
 
 export function updateReview(input: ReviewUpdateInput): ReviewUpdateResult {
   return updateReviewSvc(getReviewDeps(), input);
+}
+
+export function setEventHidden(input: SetEventHiddenInput): SetEventHiddenResult {
+  return setEventHiddenSvc(getReviewDeps(), input);
 }
 
 export function exportMarketsCsv(params: ScreenerRequestParams): string {

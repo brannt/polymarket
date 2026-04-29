@@ -55,6 +55,39 @@ export interface UserReviewDeps {
   reviews: ReviewRepository;
 }
 
+export interface SetEventHiddenInput {
+  source: MarketSource;
+  eventId: string;
+  hidden: boolean;
+}
+
+export interface SetEventHiddenResult {
+  source: MarketSource;
+  eventId: string;
+  hidden: boolean;
+  affectedMarketIds: string[];
+}
+
+export function setEventHidden(
+  deps: UserReviewDeps,
+  input: SetEventHiddenInput,
+): SetEventHiddenResult {
+  if (!input.eventId || input.eventId.trim() === "") {
+    throw new Error("eventId is required");
+  }
+  const result = deps.reviews.setHiddenByEventId(
+    input.source,
+    input.eventId,
+    input.hidden,
+  );
+  return {
+    source: input.source,
+    eventId: input.eventId,
+    hidden: input.hidden,
+    affectedMarketIds: result.affectedMarketIds,
+  };
+}
+
 export function updateReview(
   deps: UserReviewDeps,
   input: ReviewUpdateInput,

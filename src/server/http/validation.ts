@@ -35,6 +35,7 @@ const VALID_SORT_BY = new Set([
   "spread",
   "expiryTime",
   "fetchedAt",
+  "score",
 ]);
 
 export function parseSortBy(value: string | null): string | null {
